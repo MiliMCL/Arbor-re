@@ -20,3 +20,6 @@ build
 /arbor-server/src/minecraft
 
 .idea/
+
+# CI-downloaded bundler jar (see .github/workflows/build.yml)
+/libs/
