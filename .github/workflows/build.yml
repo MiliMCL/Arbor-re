@@ -42,6 +42,35 @@ jobs:
           distribution: zulu
           java-version: 25
 
+      - name: Build Hyacinthusweight plugin from source
+        run: |
+          set -eux
+          # Build the weight plugin from source and install to mavenLocal, so Gradle
+          # never has to fetch those jars (which can arrive corrupted) from remote mirrors
+          cd /tmp
+          git clone --depth 1 https://github.com/Luminol-Custom-Archived/Hyacinthusweight.git
+          cd Hyacinthusweight
+          chmod +x gradlew
+          ./gradlew publishToMavenLocal --no-daemon
+          echo "Hyacinthusweight plugin installed to mavenLocal"
+
+      - name: Download Hyacinthusclip
+        run: |
+          mkdir -p libs
+          CLIP_VERSION=$(grep clipVersion gradle.properties | cut -d= -f2)
+          echo "Downloading hyacinthusclip v${CLIP_VERSION}"
+          curl -sL "https://github.com/xucy10/Hyacinthusclip/releases/download/v${CLIP_VERSION}/hyacinthusclip-${CLIP_VERSION}.jar" -o libs/hyacinthusclip.jar
+          if [ ! -s libs/hyacinthusclip.jar ]; then
+            echo "ERROR: Failed to download hyacinthusclip jar"
+            exit 1
+          fi
+          ls -la libs/hyacinthusclip.jar
+          # Validate the downloaded JAR is a real, non-corrupted zip
+          if ! python3 -c "import zipfile,sys; zipfile.ZipFile('libs/hyacinthusclip.jar').testzip(); print('OK: valid zip')"; then
+            echo "ERROR: hyacinthusclip.jar is corrupted (invalid zip)"
+            exit 1
+          fi
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
