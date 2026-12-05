@@ -3,7 +3,7 @@ import org.gradle.api.tasks.testing.logging.TestLogEvent
 
 plugins {
     java // TODO java launcher tasks
-    id("moe.arborteam.arborweight.patcher")
+    id("moe.luminolmc.hyacinthusweight.patcher")
 }
 
 paperweight {
@@ -39,8 +39,8 @@ paperweight {
 }
 
 val paperMavenPublicUrl = "https://repo.papermc.io/repository/maven-public/"
-val arborteamMavenPublicUrl = "https://repo.littleovo.cn/snapshots";
-val littleovoMavenPublicUrl = "https://repo.littleovo.cn/releases"
+val bacteriawaMavenPublicUrl = "https://repo.bacteriawa.com/repository/maven-public/";
+val littleovoMavenPublicUrl = "https://repo.littleovo.cn/public/"
 
 subprojects {
     apply(plugin = "java-library")
@@ -53,10 +53,10 @@ subprojects {
     }
 
     repositories {
-        maven(paperMavenPublicUrl)
-        maven(arborteamMavenPublicUrl)
-        maven(littleovoMavenPublicUrl)
         mavenCentral()
+        maven(paperMavenPublicUrl)
+        maven(bacteriawaMavenPublicUrl)
+        maven(littleovoMavenPublicUrl)
     }
 
     dependencies {
