@@ -3,6 +3,8 @@ package zone.little.arbor.functions.bars;
 import zone.little.arbor.enums.EnumStatusBarDisplay;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -10,6 +12,7 @@ import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 public abstract class TickableStatusBar {
@@ -17,6 +20,30 @@ public abstract class TickableStatusBar {
     public static final String SETTING_KEY_ENABLED = "enabled";
     public static final String SETTING_DISPLAY = "display";
     public static final String SETTING_ALLOW_PLAYER_DISPLAY_SWITCH = "allow_player_display_switch";
+
+    /**
+     * MiniMessage parsing is relatively expensive, while these bars re-render the same few templates
+     * many times per second. The key contains both the template and the substituted value, so any
+     * configuration change (different colour-list entry, different format string) misses the cache
+     * automatically.
+     */
+    private static final int MAX_TEMPLATE_CACHE_SIZE = 512;
+    private static final Map<String, Component> TEMPLATE_CACHE = new LinkedHashMap<>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Component> eldest) {
+            return this.size() > MAX_TEMPLATE_CACHE_SIZE;
+        }
+    };
+
+    /**
+     * Deserializes {@code template} with a single {@code text} placeholder, caching the result.
+     */
+    protected static synchronized Component cachedText(String template, String value) {
+        // the separator cannot collide with real content in practice: templates are MiniMessage
+        // format strings and values are plain numbers
+        return TEMPLATE_CACHE.computeIfAbsent(template + '|' + value,
+                key -> MiniMessage.miniMessage().deserialize(template, Placeholder.parsed("text", value)));
+    }
 
     protected final Player player;
     private BossBar bar = null;
@@ -71,7 +98,9 @@ public abstract class TickableStatusBar {
     }
 
     public void applySettings(@NotNull Map<String, Object> settings) {
-        this.updateIntervalInTicks = (int) settings.getOrDefault(SETTING_KEY_UPDATE_INTERVALS, 20);
+        // Arbor start - clamp so a malformed config value cannot cause an ArithmeticException every tick
+        this.updateIntervalInTicks = Math.max(1, (int) settings.getOrDefault(SETTING_KEY_UPDATE_INTERVALS, 20));
+        // Arbor end
         this.enabled = (boolean) settings.getOrDefault(SETTING_KEY_ENABLED, false);
         this.allowPlayerDisplaySwitch = (boolean) settings.getOrDefault(SETTING_ALLOW_PLAYER_DISPLAY_SWITCH, false);
 

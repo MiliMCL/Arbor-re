@@ -25,6 +25,9 @@ public class AutoUpdateConfig implements IConfigModule {
     @ConfigInfo(name = "enabled", comments = "Arbor 是否应自动检查更新。")
     public static boolean enabled = false;
 
+    @ConfigInfo(name = "repository", comments = "用于检查更新的 GitHub 仓库，格式为 owner/repo（例如 MiliMCL/Arbor-re）。")
+    public static String repository = "MiliMCL/Arbor-re";
+
     @ConfigInfo(name = "check_times", comments = "每日检查时间列表，格式为 HH:mm，基于服务器的本地时区。")
     public static List<String> checkTimes = List.of("06:00");
 

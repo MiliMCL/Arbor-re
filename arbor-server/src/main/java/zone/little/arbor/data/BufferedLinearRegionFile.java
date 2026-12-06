@@ -265,17 +265,16 @@ public class BufferedLinearRegionFile implements IRegionFile {
                 SWAP_FILE_CHANNEL_OPTIONS
         );
 
-        // fill default sectors
-        for (int i = 0; i < 1024; i++) {
-            this.sectors[i] = new Sector(i, this.headerSize(), 0);
-        }
+        // Sector slots stay null until they actually hold chunk data; null is treated as
+        // "no chunk data" everywhere below, which keeps the per-file footprint small for region
+        // files that only contain a few chunks
     }
 
     private void recalculateAcquiredIndex() {
         long newValue = this.headerSize();
 
         for (Sector sector : this.sectors) {
-            if (sector.hasData()) {
+            if (sector != null && sector.hasData()) {
                 newValue = Math.max(newValue, sector.offset + sector.length);
             }
         }
@@ -400,7 +399,7 @@ public class BufferedLinearRegionFile implements IRegionFile {
         for (int i = 0; i < this.sectors.length; i++) {
             final Sector old = this.sectors[i];
 
-            if (old.hasData()) {
+            if (old != null && old.hasData()) {
                 newSectorsToBeReplaced[i] = old;
                 continue;
             }
@@ -528,7 +527,11 @@ public class BufferedLinearRegionFile implements IRegionFile {
 
         this.regionObjectLock.writeLock().lock();
         try {
-            final Sector sector = this.sectors[index];
+            Sector sector = this.sectors[index];
+            if (sector == null) {
+                sector = new Sector(index, 0, 0);
+                this.sectors[index] = sector;
+            }
 
             sector.store(committed, this.swapFileChannel);
             if (!skipSync) {
@@ -556,7 +559,7 @@ public class BufferedLinearRegionFile implements IRegionFile {
         try {
             final Sector sector = this.sectors[index];
 
-            if (!sector.hasData()) {
+            if (sector == null || !sector.hasData()) {
                 return null;
             }
 
@@ -574,6 +577,10 @@ public class BufferedLinearRegionFile implements IRegionFile {
         this.regionObjectLock.writeLock().lock();
         try {
             final Sector sector = this.sectors[index];
+            if (sector == null) {
+                // no stored data, so there is nothing to clear or mark dirty
+                return;
+            }
 
             sector.clear();
             this.markBucketDirty(index);
@@ -598,7 +605,8 @@ public class BufferedLinearRegionFile implements IRegionFile {
 
         this.regionObjectLock.readLock().lock();
         try {
-            return this.sectors[index].hasData();
+            final Sector sector = this.sectors[index];
+            return sector != null && sector.hasData();
         } finally {
             this.regionObjectLock.readLock().unlock();
         }

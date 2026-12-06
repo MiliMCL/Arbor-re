@@ -16,6 +16,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 public class MemoryLeakMonitor {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -28,8 +29,11 @@ public class MemoryLeakMonitor {
     private Worker worker;
     private volatile boolean running;
     private volatile LeakReport lastReport;
-    private Map<String, ClassHistogram.Entry> baseline;
-    private int suspiciousStreak;
+    // Arbor start - generation guard: a superseded worker must not write state after a reload/stop
+    private volatile long generation;
+    private volatile Map<String, ClassHistogram.Entry> baseline;
+    private volatile int suspiciousStreak;
+    // Arbor end
 
     public static MemoryLeakMonitor get() {
         return INSTANCE;
@@ -49,7 +53,8 @@ public class MemoryLeakMonitor {
         }
 
         this.running = true;
-        this.worker = new Worker();
+        final long gen = ++this.generation; // invalidate any previously stopped worker
+        this.worker = new Worker(gen);
         this.worker.start();
 
         LOGGER.info("Memory leak monitor started, sampling every {}s", MemoryLeakConfig.sampleIntervalSeconds);
@@ -57,10 +62,20 @@ public class MemoryLeakMonitor {
 
     public void stop() {
         this.running = false;
+        ++this.generation; // make the running worker's remaining writes inert
 
-        if (this.worker != null) {
-            this.worker.interrupt();
+        final Worker worker = this.worker;
+        if (worker != null) {
             this.worker = null;
+            worker.interrupt();
+
+            // the worker may be sleeping between two samples; wait briefly so a reload
+            // cannot race with the old thread still writing state
+            try {
+                worker.join(TimeUnit.SECONDS.toMillis(1L));
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
         }
 
         synchronized (this.samples) {
@@ -286,14 +301,17 @@ public class MemoryLeakMonitor {
     }
 
     private final class Worker extends Thread {
-        private Worker() {
+        private final long generation;
+
+        private Worker(final long generation) {
             super("Arbor Memory Leak Monitor");
             this.setDaemon(true);
+            this.generation = generation;
         }
 
         @Override
         public void run() {
-            while (MemoryLeakMonitor.this.running) {
+            while (MemoryLeakMonitor.this.running && this.generation == MemoryLeakMonitor.this.generation) {
                 try {
                     Thread.sleep(MemoryLeakConfig.sampleIntervalSeconds * 1000L);
                 } catch (InterruptedException e) {
@@ -305,6 +323,9 @@ public class MemoryLeakMonitor {
                 }
 
                 try {
+                    if (this.generation != MemoryLeakMonitor.this.generation) {
+                        return; // superseded by a reload/stop while sampling
+                    }
                     MemoryLeakMonitor.this.tick();
                 } catch (Exception e) {
                     LOGGER.warn("Memory leak monitor sampling failed", e);

@@ -29,8 +29,8 @@ public class SIMDConfig implements IConfigModule {
         // Attempt to detect vectorization
         try {
             SIMDDetection.isEnabled = SIMDDetection.canEnable(LOGGER);
-        } catch (NoClassDefFoundError | Exception ignored) {
-            ignored.printStackTrace();
+        } catch (NoClassDefFoundError | Exception t) { // Arbor - renamed: method parameter is already named 'e'
+            LOGGER.warn("Failed to detect SIMD support; falling back to non-vectorised code paths.", t);
         }
 
         if (SIMDDetection.isEnabled) {

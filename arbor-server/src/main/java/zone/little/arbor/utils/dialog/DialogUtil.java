@@ -10,7 +10,6 @@ import net.minecraft.server.dialog.action.CommandTemplate;
 import net.minecraft.server.dialog.action.ParsedTemplate;
 import net.minecraft.server.dialog.body.DialogBody;
 import net.minecraft.server.dialog.input.BooleanInput;
-import net.minecraft.server.dialog.input.NumberRangeInput;
 import net.minecraft.server.dialog.input.TextInput;
 import org.jetbrains.annotations.NotNull;
 import org.json.simple.JSONObject;
@@ -96,7 +95,7 @@ public class DialogUtil {
                                 addition,
                                 300,
                                 true,
-                                2147483647,
+                                100_000, // Arbor - bounded input length for unattended servers
                                 new TextInput.MultilineOptions(
                                         Optional.of(1000),
                                         Optional.of(
@@ -114,11 +113,11 @@ public class DialogUtil {
                     builder.addInput(checkbox);
                 }
                 case String stringValue -> {
-                    Input textbox = createTextInput(label, key, stringValue, 300, true, 2147483647, null);
+                    Input textbox = createTextInput(label, key, stringValue, 300, true, 512, null); // Arbor - bounded input length for unattended servers
                     builder.addInput(textbox);
                 }
                 case Number numberValue -> {
-                    Input numberInput = createTextInput(label, key, numberValue.toString(), 300, true, 2147483647, null);
+                    Input numberInput = createTextInput(label, key, numberValue.toString(), 300, true, 32, null); // Arbor - bounded input length for unattended servers
                     builder.addInput(numberInput);
                 }
                 default -> {
@@ -163,16 +162,6 @@ public class DialogUtil {
                 value,
                 maxLength,
                 Optional.ofNullable(multilineOptions)
-        ));
-    }
-
-    // TODO: number input is not work now
-    public static Input createNumberInput(String label, String key, Number value, NumberRangeInput.RangeInfo rangeInfo) {
-        return new Input(key, new NumberRangeInput(
-                300,
-                Component.translatable(label),
-                value.getClass().getName(),
-                rangeInfo
         ));
     }
 
@@ -252,6 +241,7 @@ public class DialogUtil {
         }
 
         List<String> words = splitIntoWords(text);
+        final java.util.regex.Pattern whitespace = java.util.regex.Pattern.compile("\\s+");
         StringBuilder wrappedText = new StringBuilder();
         StringBuilder currentLine = new StringBuilder();
         int currentWidth = 0;
@@ -272,7 +262,7 @@ public class DialogUtil {
             }
 
             // Handle whitespace characters
-            if (word.matches("\\s+")) {
+            if (whitespace.matcher(word).matches()) {
                 // If adding space would exceed limit, wrap to next line
                 if (currentWidth + wordWidth > maxWidth && !currentLine.toString().trim().isEmpty()) {
                     wrappedText.append(currentLine.toString().trim()).append("\n");

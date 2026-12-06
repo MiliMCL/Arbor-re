@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 
 public class LevelAwareRegionScheduler extends Scheduler {
@@ -98,8 +99,15 @@ public class LevelAwareRegionScheduler extends Scheduler {
             final boolean notCancelled = this.handle.runTick();
 
             if (!notCancelled && this.thisHalted.compareAndSet(false, true)) {
-                LevelAwareRegionScheduler.this.activeCount.decrementAndGet();
+                final int remaining = LevelAwareRegionScheduler.this.activeCount.decrementAndGet();
                 LevelAwareRegionScheduler.this.managedTasks.remove(this);
+
+                // a task may finish naturally in the small window where halt() has already
+                // been signalled but this task passed the halted check; still account for it
+                // so that fullyExited is guaranteed to be set once the last task retires
+                if (remaining == 0 && LevelAwareRegionScheduler.this.halted.get()) {
+                    LevelAwareRegionScheduler.this.allTaskExitedCallback();
+                }
             }
 
             // resync deadline
@@ -123,8 +131,12 @@ public class LevelAwareRegionScheduler extends Scheduler {
             final boolean notCancelled = this.handle.runTasks(canContinue);
 
             if (!notCancelled && this.thisHalted.compareAndSet(false, true)) {
-                LevelAwareRegionScheduler.this.activeCount.decrementAndGet();
+                final int remaining = LevelAwareRegionScheduler.this.activeCount.decrementAndGet();
                 LevelAwareRegionScheduler.this.managedTasks.remove(this);
+
+                if (remaining == 0 && LevelAwareRegionScheduler.this.halted.get()) {
+                    LevelAwareRegionScheduler.this.allTaskExitedCallback();
+                }
             }
 
             return notCancelled;
@@ -160,12 +172,67 @@ public class LevelAwareRegionScheduler extends Scheduler {
 
     @Override
     public boolean join(long msToWait) {
-        return false; // TODO
+        try {
+            return this.joinImpl(msToWait, false);
+        } catch (InterruptedException e) {
+            throw new IllegalStateException("Interrupted while waiting for scheduler termination", e);
+        }
     }
 
     @Override
-    public boolean joinInterruptable(long msToWait) {
-        return false; // TODO
+    public boolean joinInterruptable(long msToWait) throws InterruptedException {
+        return this.joinImpl(msToWait, true);
+    }
+
+    /**
+     * Waits until this level scheduler has stopped being active: {@link #halt()} has been signalled
+     * and every registered task has retired.
+     * <p>
+     * The worker threads are owned by the parent (global) scheduler and stay alive for the whole
+     * server lifetime, so waiting for them would make this method always time out. Callers use it to
+     * confirm that no further tasks will be submitted or executed for this level.
+     *
+     * @param msToWait      maximum time to wait, in milliseconds; values &le; 0 wait indefinitely
+     * @param interruptable whether an interrupt aborts the wait by throwing {@link InterruptedException};
+     *                      otherwise the interrupt is remembered, the wait continues and the
+     *                      interrupt flag is restored before returning
+     * @return {@code true} if the scheduler became inactive in time, {@code false} on timeout
+     */
+    private boolean joinImpl(long msToWait, boolean interruptable) throws InterruptedException {
+        final long deadlineNanos = msToWait > 0L ? System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(msToWait) : Long.MAX_VALUE;
+
+        boolean interrupted = false;
+        for (; ; ) {
+            if (this.halted.get() && this.activeCount.get() == 0) {
+                break;
+            }
+
+            final long remainingNanos = deadlineNanos - System.nanoTime();
+            if (remainingNanos <= 0L) {
+                return false;
+            }
+
+            try {
+                // cap each wait so a missed wakeup cannot stall the loop forever
+                final long sleepMillis = Math.min(remainingNanos / 1_000_000L, 5L);
+                if (sleepMillis > 0L) {
+                    Thread.sleep(sleepMillis);
+                } else {
+                    Thread.yield();
+                }
+            } catch (InterruptedException e) {
+                if (interruptable) {
+                    throw e;
+                }
+                interrupted = true;
+            }
+        }
+
+        if (interrupted) {
+            Thread.currentThread().interrupt();
+        }
+
+        return true;
     }
 
     @Override

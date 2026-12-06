@@ -22,6 +22,7 @@ import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.time.Duration;
 import java.time.LocalTime;
+import java.util.HexFormat;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.Executors;
@@ -35,7 +36,8 @@ public final class AutoUpdateHelper {
     private final Logger LOGGER = LogUtils.getClassLogger();
     private final Gson GSON = new Gson();
 
-    private final String GITHUB_API_BASE = "https://api.github.com/repos/LuminolMC/Luminol";
+    private static final String DEFAULT_REPOSITORY = "MiliMCL/Arbor-re";
+    private volatile String githubApiBase = "https://api.github.com/repos/" + DEFAULT_REPOSITORY + "/";
     private final Path AUTO_UPDATE_DIR = Path.of("auto_update");
     private final Path CORE_PATH_FILE = AUTO_UPDATE_DIR.resolve("core.path");
     private final Path ARBOR_UPDATE_DIR = AUTO_UPDATE_DIR.resolve("arbor");
@@ -49,6 +51,7 @@ public final class AutoUpdateHelper {
     public synchronized void load(boolean reload) {
         if (reload) shutdown();
         ensureWorkingDirectories();
+        refreshApiBase();
 
         scheduler = Executors.newSingleThreadScheduledExecutor(task -> {
             final Thread thread = new Thread(task, "Arbor Auto Update Scheduler");
@@ -91,6 +94,34 @@ public final class AutoUpdateHelper {
         }
 
         UPDATE_RUNNING.set(false);
+    }
+
+    /**
+     * Re-reads the configured GitHub repository and rebuilds the API base URL.
+     * Invalid or blank values fall back to {@link #DEFAULT_REPOSITORY} instead of silently
+     * breaking every update check.
+     */
+    private void refreshApiBase() {
+        String repository = AutoUpdateConfig.repository;
+        if (repository == null || repository.isBlank()) {
+            LOGGER.warn("misc.auto_update.repository is empty, falling back to {}.", DEFAULT_REPOSITORY);
+            repository = DEFAULT_REPOSITORY;
+        }
+
+        repository = repository.trim();
+        while (repository.endsWith("/")) {
+            repository = repository.substring(0, repository.length() - 1);
+        }
+
+        final boolean valid = repository.indexOf('/') > 0
+                && repository.lastIndexOf('/') < repository.length() - 1
+                && repository.chars().allMatch(c -> Character.isLetterOrDigit(c) || c == '/' || c == '-' || c == '_' || c == '.');
+        if (!valid) {
+            LOGGER.warn("Invalid misc.auto_update.repository '{}', falling back to {}.", repository, DEFAULT_REPOSITORY);
+            repository = DEFAULT_REPOSITORY;
+        }
+
+        this.githubApiBase = "https://api.github.com/repos/" + repository + "/";
     }
 
     private void checkForUpdatesSafely() {
@@ -184,7 +215,7 @@ public final class AutoUpdateHelper {
     }
 
     private @Nullable ReleaseAssetInfo getLatestCompatibleRelease(String mcVersion, @Nullable String gitBranch) {
-        final JsonArray releases = requestJsonArray(GITHUB_API_BASE + "/releases?per_page=100");
+        final JsonArray releases = requestJsonArray(this.githubApiBase + "releases?per_page=100");
         if (releases == null) {
             return null;
         }
@@ -221,11 +252,15 @@ public final class AutoUpdateHelper {
     }
 
     private @Nullable ReleaseAssetInfo parseReleaseInfo(JsonObject releaseObject) {
-        if (releaseObject.get("draft").getAsBoolean()) {
+        if (releaseObject.has("draft") && releaseObject.get("draft").getAsBoolean()) {
             return null;
         }
 
-        final String tagName = releaseObject.get("tag_name").getAsString();
+        final JsonElement tagNameElement = releaseObject.get("tag_name");
+        if (tagNameElement == null || !tagNameElement.isJsonPrimitive()) {
+            return null;
+        }
+        final String tagName = tagNameElement.getAsString();
         final int hashSeparatorIndex = tagName.lastIndexOf('-');
         if (hashSeparatorIndex < 0 || hashSeparatorIndex == tagName.length() - 1) {
             return null;
@@ -256,14 +291,21 @@ public final class AutoUpdateHelper {
                 continue;
             }
 
+            final JsonElement targetCommitishElement = releaseObject.get("target_commitish");
+            final JsonElement downloadUrlElement = assetObject.get("browser_download_url");
+            if (targetCommitishElement == null || downloadUrlElement == null) {
+                LOGGER.warn("Skipping asset {} of release {} because it misses target_commitish or browser_download_url.", assetName, tagName);
+                continue;
+            }
+
             return new ReleaseAssetInfo(
                     tagName,
                     tagName.substring(hashSeparatorIndex + 1),
-                    releaseObject.get("target_commitish").getAsString(),
-                    releaseObject.get("prerelease").getAsBoolean(),
+                    targetCommitishElement.getAsString(),
+                    releaseObject.has("prerelease") && releaseObject.get("prerelease").getAsBoolean(),
                     assetName,
                     sha256,
-                    assetObject.get("browser_download_url").getAsString()
+                    downloadUrlElement.getAsString()
             );
         }
 
@@ -289,7 +331,7 @@ public final class AutoUpdateHelper {
         }
 
         final JsonObject compareObject = requestJsonObject(
-                GITHUB_API_BASE + "/compare/" + releaseGitHash + "..." + currentGitHash
+                this.githubApiBase + "compare/" + releaseGitHash + "..." + currentGitHash
         );
         if (compareObject == null || !compareObject.has("status")) {
             return UpdateStatus.UNKNOWN;
@@ -393,11 +435,7 @@ public final class AutoUpdateHelper {
     }
 
     private @NotNull String toHexString(byte @NotNull [] bytes) {
-        final StringBuilder builder = new StringBuilder(bytes.length * 2);
-        for (byte b : bytes) {
-            builder.append(String.format("%02x", b));
-        }
-        return builder.toString();
+        return HexFormat.of().formatHex(bytes);
     }
 
     private @Nullable JsonArray requestJsonArray(String url) {

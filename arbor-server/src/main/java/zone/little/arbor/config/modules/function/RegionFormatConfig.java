@@ -33,6 +33,11 @@ public class RegionFormatConfig implements IConfigModule {
     @DoNotLoad
     public static BufferedLinearRegionFileFlusher blinearFlusher = null;
 
+    // Arbor start - guard against repeated initialisation leaking threads/hooks on long-running servers
+    @DoNotLoad
+    private static boolean blinearShutdownHookRegistered = false;
+    // Arbor end
+
     @Override
     public void onLoaded(CommentedFileConfig configInstance, @Nullable Set<Exception> exs) {
         if (exs != null) {
@@ -44,11 +49,26 @@ public class RegionFormatConfig implements IConfigModule {
         }
 
         if (regionFormat == EnumRegionFormat.B_LINEAR) {
+            // Arbor start - shut down any previous flusher instead of orphaning its threads and file handles
+            final BufferedLinearRegionFileFlusher previous = blinearFlusher;
+            if (previous != null) {
+                previous.shutdown();
+            }
             blinearFlusher = new BufferedLinearRegionFileFlusher(blinearIoThreadCount, 20, blinearIoFlushDelayMs);
 
             checkCompressionLevel();
 
-            Runtime.getRuntime().addShutdownHook(new Thread(() -> blinearFlusher.shutdown()));
+            if (!blinearShutdownHookRegistered) {
+                // registered once; reads the current flusher at shutdown time
+                Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                    final BufferedLinearRegionFileFlusher flusher = blinearFlusher;
+                    if (flusher != null) {
+                        flusher.shutdown();
+                    }
+                }));
+                blinearShutdownHookRegistered = true;
+            }
+            // Arbor end
         }
     }
 

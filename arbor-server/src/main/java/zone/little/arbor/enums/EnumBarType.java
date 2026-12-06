@@ -44,10 +44,6 @@ public enum EnumBarType {
         this(clazz, name, name + "bar", configPath, settingsProvider);
     }
 
-    EnumBarType(Class<? extends TickableStatusBar> clazz, String name, Pair<String, String> configPath, Supplier<Map<String, Object>> settingsProvider) {
-        this(clazz, name, name + "bar", configPath, settingsProvider);
-    }
-
     EnumBarType(Class<? extends TickableStatusBar> clazz, String name, String commandName, String configPath, Supplier<Map<String, Object>> settingsProvider) {
         this(clazz, name, commandName, new Pair<>("arbor", configPath), settingsProvider);
     }
