@@ -1,0 +1,160 @@
+From fdcf149045bdfd876fb7f39d7c178e89215ed5ae Mon Sep 17 00:00:00 2001
+From: xucy10 <xucy0609@gmail.com>
+Date: Sun, 6 Dec 2026 12:02:05 +0800
+Subject: [PATCH] Harden long-running server: debug subscriber CME, ender pearl
+ discard rule, copyRotation teleport, async PlayerChangedWorldEvent
+
+---
+ io/papermc/paper/threadedregions/TeleportUtils.java | 13 +++++++++----
+ net/minecraft/server/commands/TeleportCommand.java  |  2 +-
+ net/minecraft/server/level/ServerPlayer.java        | 10 +++++++++-
+ .../network/ServerGamePacketListenerImpl.java       |  2 +-
+ .../util/debug/ServerDebugSubscribers.java          | 12 ++++++++----
+ .../throwableitemprojectile/ThrownEnderpearl.java   |  5 ++++-
+ 6 files changed, 32 insertions(+), 12 deletions(-)
+
+diff --git a/io/papermc/paper/threadedregions/TeleportUtils.java b/io/papermc/paper/threadedregions/TeleportUtils.java
+index 8f7c514..cedcdd6 100644
+--- a/io/papermc/paper/threadedregions/TeleportUtils.java
++++ b/io/papermc/paper/threadedregions/TeleportUtils.java
+@@ -10,14 +10,16 @@ import java.util.function.Consumer;
+ 
+ public final class TeleportUtils {
+ 
+-    public static <T extends Entity> void teleport(final T from, final boolean useFromRootVehicle, final Entity to, final Float yaw, final Float pitch,
++    // Arbor start - copyRotation variant (Folia #547/#552): callers no longer read another entity's rotation off-region
++    public static <T extends Entity> void teleport(final T from, final boolean useFromRootVehicle, final Entity to, final boolean copyRotation,
+                                                    final long teleportFlags, final PlayerTeleportEvent.TeleportCause cause, final Consumer<Entity> onComplete) {
+-        teleport(from, useFromRootVehicle, to, yaw, pitch, teleportFlags, cause, onComplete, null);
++        teleport(from, useFromRootVehicle, to, copyRotation, teleportFlags, cause, onComplete, null);
+     }
+ 
+-    public static <T extends Entity> void teleport(final T from, final boolean useFromRootVehicle, final Entity to, final Float yaw, final Float pitch,
++    public static <T extends Entity> void teleport(final T from, final boolean useFromRootVehicle, final Entity to, final boolean copyRotation,
+                                                    final long teleportFlags, final PlayerTeleportEvent.TeleportCause cause, final Consumer<Entity> onComplete,
+                                                    final java.util.function.Predicate<T> preTeleport) {
++        // Arbor end
+         // retrieve coordinates
+         final CallbackCompletable<Location> positionCompletable = new CallbackCompletable<>();
+ 
+@@ -41,7 +43,10 @@ public final class TeleportUtils {
+                             return;
+                         }
+                         (useFromRootVehicle ? realFrom.getRootVehicle() : realFrom).teleportAsync(
+-                            ((CraftWorld)loc.getWorld()).getHandle(), pos, yaw, pitch, null,
++                            ((CraftWorld)loc.getWorld()).getHandle(), pos,
++                            copyRotation ? Float.valueOf(loc.getYaw()) : null,
++                            copyRotation ? Float.valueOf(loc.getPitch()) : null,
++                            null,
+                             cause, teleportFlags, onComplete
+                         );
+                     },
+diff --git a/net/minecraft/server/commands/TeleportCommand.java b/net/minecraft/server/commands/TeleportCommand.java
+index e807960..c5acc3e 100644
+--- a/net/minecraft/server/commands/TeleportCommand.java
++++ b/net/minecraft/server/commands/TeleportCommand.java
+@@ -150,7 +150,7 @@ public class TeleportCommand {
+ 
+     private static int teleportToEntity(final CommandSourceStack source, final Collection<? extends Entity> entities, final Entity destination) throws CommandSyntaxException {
+         for (Entity entity : entities) {
+-            io.papermc.paper.threadedregions.TeleportUtils.teleport(entity, false, destination, Float.valueOf(destination.getYRot()), Float.valueOf(destination.getXRot()), Entity.TELEPORT_FLAG_LOAD_CHUNK, org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.COMMAND, null); // Folia - region threading
++            io.papermc.paper.threadedregions.TeleportUtils.teleport(entity, false, destination, true, Entity.TELEPORT_FLAG_LOAD_CHUNK, org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.COMMAND, null); // Arbor - copyRotation (Folia #547/#552)
+         }
+ 
+         if (entities.size() == 1) {
+diff --git a/net/minecraft/server/level/ServerPlayer.java b/net/minecraft/server/level/ServerPlayer.java
+index 2579589..47d3ccd 100644
+--- a/net/minecraft/server/level/ServerPlayer.java
++++ b/net/minecraft/server/level/ServerPlayer.java
+@@ -1993,6 +1993,14 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+ 
+             this.triggerDimensionChangeTriggers(originWorld);
+ 
++            // Arbor start - fire PlayerChangedWorldEvent for async cross-dimension teleports (Folia #546)
++            if (originWorld != destination) {
++                final org.bukkit.event.player.PlayerChangedWorldEvent changedWorldEvent =
++                    new org.bukkit.event.player.PlayerChangedWorldEvent(this.getBukkitEntity(), originWorld.getWorld());
++                this.level().getCraftServer().getPluginManager().callEvent(changedWorldEvent);
++            }
++            // Arbor end
++
+             // finished
+ 
+             this.postChangeDimension();
+@@ -3107,7 +3115,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+         if (this != cameraFinal) {
+             this.getBukkitEntity().taskScheduler.schedule((final ServerPlayer newPlayer) -> {
+                 io.papermc.paper.threadedregions.TeleportUtils.teleport(
+-                        newPlayer, false, cameraFinal, null, null, 0L,
++                        newPlayer, false, cameraFinal, false, 0L, // Arbor - no rotation copy for spectate (Folia #547/#552)
+                         org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.SPECTATE, null,
+                         (final ServerPlayer newerPlayer) -> {
+                             return newerPlayer.camera == cameraFinal;
+diff --git a/net/minecraft/server/network/ServerGamePacketListenerImpl.java b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
+index de3afae..9a150b1 100644
+--- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
++++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
+@@ -2312,7 +2312,7 @@ public class ServerGamePacketListenerImpl
+             for (ServerLevel level : this.server.getAllLevels()) {
+                 Entity entity = packet.getEntity(level);
+                 if (entity != null) {
+-                    io.papermc.paper.threadedregions.TeleportUtils.teleport(this.player, false, entity, null, null, Entity.TELEPORT_FLAG_LOAD_CHUNK, org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.SPECTATE, null); // Folia - region threading
++                    io.papermc.paper.threadedregions.TeleportUtils.teleport(this.player, false, entity, false, Entity.TELEPORT_FLAG_LOAD_CHUNK, org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.SPECTATE, null); // Arbor - no rotation copy for spectate (Folia #547/#552)
+                     return;
+                 }
+             }
+diff --git a/net/minecraft/util/debug/ServerDebugSubscribers.java b/net/minecraft/util/debug/ServerDebugSubscribers.java
+index ffbc6e6..182fb0b 100644
+--- a/net/minecraft/util/debug/ServerDebugSubscribers.java
++++ b/net/minecraft/util/debug/ServerDebugSubscribers.java
+@@ -13,7 +13,9 @@ import net.minecraft.server.players.NameAndId;
+ 
+ public class ServerDebugSubscribers {
+     private final MinecraftServer server;
+-    private final Map<DebugSubscription<?>, List<ServerPlayer>> enabledSubscriptions = new HashMap<>();
++    // Arbor start - rebuild instead of mutating in place so concurrent broadcast cannot observe a half-cleared map (Folia #472)
++    private volatile Map<DebugSubscription<?>, List<ServerPlayer>> enabledSubscriptions = new HashMap<>();
++    // Arbor end
+ 
+     public ServerDebugSubscribers(final MinecraftServer server) {
+         this.server = server;
+@@ -24,15 +26,17 @@ public class ServerDebugSubscribers {
+     }
+ 
+     public void tick() {
+-        this.enabledSubscriptions.values().forEach(List::clear);
++        // Arbor start - build a fresh map and swap it in one step; readers either see the old or the new snapshot (Folia #472)
++        final Map<DebugSubscription<?>, List<ServerPlayer>> rebuilt = new HashMap<>();
+ 
+         for (ServerPlayer player : this.server.getPlayerList().getPlayers()) {
+             for (DebugSubscription<?> subscription : player.debugSubscriptions()) {
+-                this.enabledSubscriptions.computeIfAbsent(subscription, s -> new ArrayList<>()).add(player);
++                rebuilt.computeIfAbsent(subscription, s -> new ArrayList<>()).add(player);
+             }
+         }
+ 
+-        this.enabledSubscriptions.values().removeIf(List::isEmpty);
++        this.enabledSubscriptions = rebuilt;
++        // Arbor end
+     }
+ 
+     public void broadcastToAll(final DebugSubscription<?> subscription, final Packet<?> packet) {
+diff --git a/net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEnderpearl.java b/net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEnderpearl.java
+index 2767956..b823aa5 100644
+--- a/net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEnderpearl.java
++++ b/net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEnderpearl.java
+@@ -265,7 +265,10 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
+             Entity owner = this.owner != null ? findOwnerIncludingDeadPlayer(serverLevel, this.owner.getUUID()) : null;
+             if (owner instanceof ServerPlayer serverPlayer
+                 // && !owner.isAlive() // Arbor - Fix misbehaved ender pearls when player switched dimension
+-                && (owner.getBukkitEntity().taskScheduler.isRetired() || serverPlayer.getHealth() <= 0.0D) // Arbor - Fix misbehaved ender pearls when player switched dimension
++                // Arbor start - only discard for destructive removals, mirroring Folia #555/#556 so teleporting or disconnecting owners do not lose their pearl
++                && (serverPlayer.isDeadOrDying()
++                    || (serverPlayer.getRemovalReason() != null && serverPlayer.getRemovalReason().shouldDestroy()))
++                // Arbor end
+                 && !serverPlayer.wonGame
+                 && serverPlayer.level().getGameRules().get(GameRules.ENDER_PEARLS_VANISH_ON_DEATH)) {
+                 this.discard(org.bukkit.event.entity.EntityRemoveEvent.Cause.DESPAWN); // CraftBukkit - add Bukkit remove cause
+-- 
+2.56.1.windows.1
+
