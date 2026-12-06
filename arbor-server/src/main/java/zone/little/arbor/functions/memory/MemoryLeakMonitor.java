@@ -16,6 +16,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 public class MemoryLeakMonitor {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -58,9 +59,18 @@ public class MemoryLeakMonitor {
     public void stop() {
         this.running = false;
 
-        if (this.worker != null) {
-            this.worker.interrupt();
+        final Worker worker = this.worker;
+        if (worker != null) {
             this.worker = null;
+            worker.interrupt();
+
+            // the worker may be sleeping between two samples; wait briefly so a reload
+            // cannot race with the old thread still writing state
+            try {
+                worker.join(TimeUnit.SECONDS.toMillis(1L));
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
         }
 
         synchronized (this.samples) {

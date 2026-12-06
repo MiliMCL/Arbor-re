@@ -76,23 +76,22 @@ public class RegionBar extends TickableStatusBar {
         }
     }
 
+    // the "<text>" templates are plain text placeholders; building the component directly avoids
+    // a MiniMessage parse per placeholder and per refresh
     private static @NotNull Component getEntitiesComponent(int entities) {
-        final String content = "<text>";
-        return MiniMessage.miniMessage().deserialize(content, Placeholder.parsed("text", String.valueOf(entities)));
+        return Component.text(entities);
     }
 
     private static @NotNull Component getPlayersComponent(int players) {
-        final String content = "<text>";
-        return MiniMessage.miniMessage().deserialize(content, Placeholder.parsed("text", String.valueOf(players)));
+        return Component.text(players);
     }
 
     private static @NotNull Component getChunksComponent(int chunks) {
-        final String content = "<text>";
-        return MiniMessage.miniMessage().deserialize(content, Placeholder.parsed("text", String.valueOf(chunks)));
+        return Component.text(chunks);
     }
 
     private static @NotNull Component getUtilComponent(String formattedUtil) {
-        return MiniMessage.miniMessage().deserialize(textPlaceholderForUtil(Double.parseDouble(formattedUtil)), Placeholder.parsed("text", formattedUtil + "%"));
+        return cachedText(textPlaceholderForUtil(Double.parseDouble(formattedUtil)), formattedUtil + "%");
     }
 
     private static BossBar.Color barColorForUtil(double util) {

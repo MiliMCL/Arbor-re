@@ -305,33 +305,8 @@ public class LinearRegionFile implements IRegionFile {
     private static final Object saveLock = new Object();
     private static int activeSaveThreads = 0;
 
-    /*public void run() {
-        while (!close) {
-            synchronized (saveLock) {
-                if (markedToSave && activeSaveThreads < SAVE_THREAD_MAX_COUNT) {
-                    activeSaveThreads++;
-                    Thread saveThread = new Thread(() -> {
-                        try {
-                            flush();
-                        } catch (IOException ex) {
-                            LOGGER.error("Region file " + this.regionFile.toAbsolutePath() + " flush failed", ex);
-                        } finally {
-                            synchronized (saveLock) {
-                                activeSaveThreads--;
-                            }
-                        }
-                    }, "RegionFileFlush");
-                    saveThread.setPriority(Thread.NORM_PRIORITY - 3);
-                    saveThread.start();
-                }
-            }
-            LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(SAVE_DELAY_MS));
-        }
-    }*/
-
     public synchronized boolean doesChunkExist(ChunkPos pos) throws Exception {
-        openRegionFile();
-        throw new Exception("doesChunkExist is a stub");
+        return this.hasChunk(pos);
     }
 
     public synchronized void flush() throws IOException {
@@ -583,8 +558,9 @@ public class LinearRegionFile implements IRegionFile {
     public void setOversized(int x, int z, boolean something) {
     }
 
+    // the linear format has no oversized-chunk support; callers must treat it as unsupported
     public CompoundTag getOversizedData(int x, int z) throws IOException {
-        throw new IOException("getOversizedData is a stub " + this.regionFile);
+        throw new IOException("getOversizedData is not supported by the linear region format: " + this.regionFile);
     }
 
     public boolean isOversized(int x, int z) {

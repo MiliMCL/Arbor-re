@@ -70,19 +70,19 @@ public class TpsBar extends TickableStatusBar {
     }
 
     private static @NotNull Component getPingComponent(int ping) {
-        return MiniMessage.miniMessage().deserialize(textPlaceholderForPing(ping), Placeholder.parsed("text", String.valueOf(ping)));
+        return cachedText(textPlaceholderForPing(ping), String.valueOf(ping));
     }
 
     private static @NotNull Component getMsptComponent(double mspt) {
-        return MiniMessage.miniMessage().deserialize(textPlaceholderForMspt(mspt), Placeholder.parsed("text", String.format("%." + TpsBarConfig.precisionOfMSPT + "f", mspt)));
+        return cachedText(textPlaceholderForMspt(mspt), String.format("%." + TpsBarConfig.precisionOfMSPT + "f", mspt));
     }
 
     private static @NotNull Component getChunkHotComponent(long chunkHot) {
-        return MiniMessage.miniMessage().deserialize(textPlaceholderForChunkHot(chunkHot), Placeholder.parsed("text", String.valueOf(chunkHot)));
+        return cachedText(textPlaceholderForChunkHot(chunkHot), String.valueOf(chunkHot));
     }
 
     private static @NotNull Component getTpsComponent(double tps) {
-        return MiniMessage.miniMessage().deserialize(textPlaceholderForTps(tps), Placeholder.parsed("text", String.format("%." + TpsBarConfig.precisionOfTPS + "f", tps)));
+        return cachedText(textPlaceholderForTps(tps), String.format("%." + TpsBarConfig.precisionOfTPS + "f", tps));
     }
 
     private static String textPlaceholderForPing(int ping) {

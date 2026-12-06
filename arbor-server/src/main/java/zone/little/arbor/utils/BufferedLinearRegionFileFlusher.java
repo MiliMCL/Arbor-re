@@ -42,15 +42,26 @@ public class BufferedLinearRegionFileFlusher implements Runnable {
     public void shutdown() {
         this.flusherChecker.cancel(false);
 
-        ((ExecutorService) this.ioWorkerPool).shutdown();
+        final ExecutorService ioWorkerPool = (ExecutorService) this.ioWorkerPool;
+        ioWorkerPool.shutdown();
+
+        boolean interrupted = false;
         for (; ; ) {
             try {
-                if (((ExecutorService) this.ioWorkerPool).awaitTermination(100, TimeUnit.MILLISECONDS)) {
+                if (ioWorkerPool.awaitTermination(100, TimeUnit.MILLISECONDS)) {
                     break;
                 }
             } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
+                // InterruptedException clears the interrupt flag, so the next awaitTermination
+                // blocks normally. Keep waiting and restore the flag once we are done, instead
+                // of re-setting it here - doing that would make every subsequent await throw
+                // immediately and turn this loop into an endless busy spin.
+                interrupted = true;
             }
+        }
+
+        if (interrupted) {
+            Thread.currentThread().interrupt();
         }
     }
 

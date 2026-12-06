@@ -131,7 +131,7 @@ public class KaiijuEntityLimits {
                 entityLimits.put((Class<? extends Entity>) Class.forName(entityClasses.get(key).getName()), new EntityLimit(limit, removal));
             }
         } catch (ClassNotFoundException e) {
-            e.printStackTrace();
+            LOGGER.error("Failed to load entity limit classes from config", e);
         }
     }
 

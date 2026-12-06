@@ -10,7 +10,6 @@ import net.minecraft.server.dialog.action.CommandTemplate;
 import net.minecraft.server.dialog.action.ParsedTemplate;
 import net.minecraft.server.dialog.body.DialogBody;
 import net.minecraft.server.dialog.input.BooleanInput;
-import net.minecraft.server.dialog.input.NumberRangeInput;
 import net.minecraft.server.dialog.input.TextInput;
 import org.jetbrains.annotations.NotNull;
 import org.json.simple.JSONObject;
@@ -166,16 +165,6 @@ public class DialogUtil {
         ));
     }
 
-    // TODO: number input is not work now
-    public static Input createNumberInput(String label, String key, Number value, NumberRangeInput.RangeInfo rangeInfo) {
-        return new Input(key, new NumberRangeInput(
-                300,
-                Component.translatable(label),
-                value.getClass().getName(),
-                rangeInfo
-        ));
-    }
-
     public static ActionButton createButton(Component key, int width, Optional<Action> action) {
         CommonButtonData buttonData = new CommonButtonData(
                 key,
@@ -252,6 +241,7 @@ public class DialogUtil {
         }
 
         List<String> words = splitIntoWords(text);
+        final java.util.regex.Pattern whitespace = java.util.regex.Pattern.compile("\\s+");
         StringBuilder wrappedText = new StringBuilder();
         StringBuilder currentLine = new StringBuilder();
         int currentWidth = 0;
@@ -272,7 +262,7 @@ public class DialogUtil {
             }
 
             // Handle whitespace characters
-            if (word.matches("\\s+")) {
+            if (whitespace.matcher(word).matches()) {
                 // If adding space would exceed limit, wrap to next line
                 if (currentWidth + wordWidth > maxWidth && !currentLine.toString().trim().isEmpty()) {
                     wrappedText.append(currentLine.toString().trim()).append("\n");

@@ -18,6 +18,7 @@ import java.lang.management.ManagementFactory;
 import java.lang.management.MemoryUsage;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 public class Membar extends TickableStatusBar {
@@ -64,16 +65,15 @@ public class Membar extends TickableStatusBar {
 
     private static @NotNull Component getMaxMemComponent(double max) {
         final BossBar.Color colorBukkit = BossBar.Color.GREEN;
-        final String colorString = colorBukkit.name();
+        // MiniMessage only accepts lower-case named colour tags, while BossBar.Color#name is upper case
+        final String colorTag = colorBukkit.name().toLowerCase(Locale.ROOT);
+        final String content = "<" + colorTag + "><text></" + colorTag + ">";
 
-        final String content = "<%s><text></%s>";
-        final String replaced = String.format(content, colorString, colorString);
-
-        return MiniMessage.miniMessage().deserialize(replaced, Placeholder.parsed("text", String.format("%.2f", max / (1024 * 1024))));
+        return cachedText(content, String.format("%.2f", max / (1024 * 1024)));
     }
 
     private static @NotNull Component getMemoryComponent(long used, long max) {
-        return MiniMessage.miniMessage().deserialize(textPlaceholderForMemory(Math.clamp((float) used / max, 0.0F, 1.0F)), Placeholder.parsed("text", String.format("%.2f", (double) used / (1024 * 1024))));
+        return cachedText(textPlaceholderForMemory(Math.clamp((float) used / max, 0.0F, 1.0F)), String.format("%.2f", (double) used / (1024 * 1024)));
     }
 
     private static BossBar.Color barColorForMemory(double memPercent) {

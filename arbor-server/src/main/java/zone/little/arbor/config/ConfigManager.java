@@ -10,11 +10,24 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 
 public class ConfigManager {
     private static boolean initialized = false;
     private static final ConfigsInstanceBuilder builder = new ConfigsInstanceBuilder();
     private static final Map<String, ConfigsInstance> configfiles = new HashMap<>();
+
+    /**
+     * Dedicated daemon I/O thread for config (de)serialization.
+     * The previous code used {@link CompletableFuture#runAsync(Runnable)} with the common ForkJoinPool,
+     * whose parallelism is CPU-bound and which can starve when other subsystems occupy it.
+     */
+    private static final Executor CONFIG_IO_EXECUTOR = Executors.newSingleThreadExecutor(task -> {
+        final Thread thread = new Thread(task, "Arbor Config IO");
+        thread.setDaemon(true);
+        return thread;
+    });
     private static final Collection<Runnable> runnableBeforeFinalLoad = new ConcurrentLinkedQueue<>();
     private static final Map<TransformedConfig, String[]> needTransformedConfigs = new ConcurrentHashMap<>();
     // String[]:
@@ -40,7 +53,7 @@ public class ConfigManager {
                     } catch (IOException e) {
                         throw new RuntimeException("Failed to preload config", e);
                     }
-                }))
+                }, CONFIG_IO_EXECUTOR))
                 .toArray(CompletableFuture[]::new);
         CompletableFuture.allOf(futures).join();
         acceptTransformedConfigs();
@@ -50,7 +63,7 @@ public class ConfigManager {
         runTaskBeforeFinalLoad();
         // Finalize loading
         CompletableFuture<?>[] futures = configfiles.values().stream()
-                .map(config -> CompletableFuture.runAsync(config::finalizeLoadConfig))
+                .map(config -> CompletableFuture.runAsync(config::finalizeLoadConfig, CONFIG_IO_EXECUTOR))
                 .toArray(CompletableFuture[]::new);
         CompletableFuture.allOf(futures).join();
         CommandRegister.register(); // register command after config loaded to enable some command didn't depend on config files
@@ -82,7 +95,7 @@ public class ConfigManager {
 
     public static void reApplyStagedConfigs() {
         CompletableFuture<?>[] futures = configfiles.values().stream()
-                .map(config -> CompletableFuture.runAsync(config::reApplyStagedConfigs))
+                .map(config -> CompletableFuture.runAsync(config::reApplyStagedConfigs, CONFIG_IO_EXECUTOR))
                 .toArray(CompletableFuture[]::new);
         CompletableFuture.allOf(futures).join();
     }
@@ -94,7 +107,7 @@ public class ConfigManager {
     public static void saveConfigs(boolean async) {
         if (async) {
             CompletableFuture<?>[] futures = configfiles.values().stream()
-                    .map(config -> CompletableFuture.runAsync(config::saveConfigs))
+                    .map(config -> CompletableFuture.runAsync(config::saveConfigs, CONFIG_IO_EXECUTOR))
                     .toArray(CompletableFuture[]::new);
             CompletableFuture.allOf(futures).join();
         } else {

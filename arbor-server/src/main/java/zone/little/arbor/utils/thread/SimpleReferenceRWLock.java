@@ -207,6 +207,13 @@ public class SimpleReferenceRWLock {
             }
 
             if (COUNT_HANDLE.compareAndSet(this, curr, curr + 1)) {
+                // blockReadingReferencing() may have raced with the CAS above; roll back so a
+                // reader cannot slip through after the block was requested. If the rollback loses
+                // the race we still hold a valid reference, which only delays the writer.
+                if ((boolean) READ_REFERENCE_BLOCKED.getVolatile(this)
+                        && COUNT_HANDLE.compareAndSet(this, curr + 1, curr)) {
+                    return false;
+                }
                 break;
             }
 

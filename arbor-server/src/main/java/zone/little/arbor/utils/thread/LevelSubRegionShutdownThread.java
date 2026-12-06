@@ -5,6 +5,7 @@ import ca.spottedleaf.moonrise.common.util.WorldUtil;
 import io.papermc.paper.threadedregions.*;
 import zone.little.arbor.utils.TeleportRecord;
 import net.minecraft.network.DisconnectionDetails;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -185,14 +186,22 @@ public class LevelSubRegionShutdownThread extends RegionShutdownThread {
                         // don't care that the player is not removed from the world
                         // as the players would be collected with their unloaded level by GC after disconnection
                         // and the logic of mc will help us correct it to an unloaded level
-                        player.connection.connection.disconnect((DisconnectionDetails) null);
+                        player.connection.connection.disconnect(new DisconnectionDetails(Component.literal("Level is being unloaded")));
                     }
                 } catch (final Throwable thr) {
                     LOGGER.error("Failed to migrate out player: " + player, thr);
                 }
             }
         } catch (final Throwable thr) {
-            LOGGER.error("Failed to migrate player out for region around chunk " + center + " in world '" + region.regioniser.world.getWorld().getName() + "'", thr);
+            // resolve the name eagerly: the world may already be partially unloaded, and asking
+            // for it again while handling a failure could throw a second exception
+            String worldName = "unknown";
+            try {
+                worldName = region.regioniser.world.getWorld().getName();
+            } catch (final Throwable nested) {
+                LOGGER.warn("Failed to resolve world name for region around chunk " + center, nested);
+            }
+            LOGGER.error("Failed to migrate player out for region around chunk " + center + " in world '" + worldName + "'", thr);
         } finally {
             this.shuttingDown = null;
         }
