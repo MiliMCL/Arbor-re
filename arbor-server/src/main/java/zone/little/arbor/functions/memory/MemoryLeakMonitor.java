@@ -29,8 +29,11 @@ public class MemoryLeakMonitor {
     private Worker worker;
     private volatile boolean running;
     private volatile LeakReport lastReport;
-    private Map<String, ClassHistogram.Entry> baseline;
-    private int suspiciousStreak;
+    // Arbor start - generation guard: a superseded worker must not write state after a reload/stop
+    private volatile long generation;
+    private volatile Map<String, ClassHistogram.Entry> baseline;
+    private volatile int suspiciousStreak;
+    // Arbor end
 
     public static MemoryLeakMonitor get() {
         return INSTANCE;
@@ -50,7 +53,8 @@ public class MemoryLeakMonitor {
         }
 
         this.running = true;
-        this.worker = new Worker();
+        final long gen = ++this.generation; // invalidate any previously stopped worker
+        this.worker = new Worker(gen);
         this.worker.start();
 
         LOGGER.info("Memory leak monitor started, sampling every {}s", MemoryLeakConfig.sampleIntervalSeconds);
@@ -58,6 +62,7 @@ public class MemoryLeakMonitor {
 
     public void stop() {
         this.running = false;
+        ++this.generation; // make the running worker's remaining writes inert
 
         final Worker worker = this.worker;
         if (worker != null) {
@@ -99,7 +104,11 @@ public class MemoryLeakMonitor {
         return HeapDumper.dump(DUMP_DIR, true);
     }
 
-    private void tick() {
+    private void tick(final long gen) {
+        if (gen != this.generation) {
+            return; // superseded by a reload/stop while sampling
+        }
+
         final long now = System.currentTimeMillis();
         final MemoryUsage tenured = this.tenured();
         final long window = MemoryLeakConfig.trendWindowSeconds * 1000L;
@@ -296,14 +305,17 @@ public class MemoryLeakMonitor {
     }
 
     private final class Worker extends Thread {
-        private Worker() {
+        private final long generation;
+
+        private Worker(final long generation) {
             super("Arbor Memory Leak Monitor");
             this.setDaemon(true);
+            this.generation = generation;
         }
 
         @Override
         public void run() {
-            while (MemoryLeakMonitor.this.running) {
+            while (MemoryLeakMonitor.this.running && this.generation == MemoryLeakMonitor.this.generation) {
                 try {
                     Thread.sleep(MemoryLeakConfig.sampleIntervalSeconds * 1000L);
                 } catch (InterruptedException e) {
@@ -315,7 +327,7 @@ public class MemoryLeakMonitor {
                 }
 
                 try {
-                    MemoryLeakMonitor.this.tick();
+                    MemoryLeakMonitor.this.tick(this.generation);
                 } catch (Exception e) {
                     LOGGER.warn("Memory leak monitor sampling failed", e);
                 }

@@ -1,0 +1,32 @@
+From 81af4dad0cccdb72b8d392dac1fe9d5119ffdf17 Mon Sep 17 00:00:00 2001
+From: xucy10 <xucy0609@gmail.com>
+Date: Sun, 6 Dec 2026 11:19:07 +0800
+Subject: [PATCH] Fire PlayerChangedWorldEvent for async cross-dimension
+ teleports (Folia #546)
+
+---
+ net/minecraft/server/level/ServerPlayer.java | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/net/minecraft/server/level/ServerPlayer.java b/net/minecraft/server/level/ServerPlayer.java
+index 558923f..1d51ee4 100644
+--- a/net/minecraft/server/level/ServerPlayer.java
++++ b/net/minecraft/server/level/ServerPlayer.java
+@@ -2018,6 +2018,14 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+ 
+             this.triggerDimensionChangeTriggers(originWorld);
+ 
++            // Arbor start - fire PlayerChangedWorldEvent for async cross-dimension teleports (Folia #546)
++            if (originWorld != destination) {
++                final org.bukkit.event.player.PlayerChangedWorldEvent changedWorldEvent =
++                    new org.bukkit.event.player.PlayerChangedWorldEvent(this.getBukkitEntity(), originWorld.getWorld());
++                this.level().getCraftServer().getPluginManager().callEvent(changedWorldEvent);
++            }
++            // Arbor end
++
+             // finished
+ 
+             this.postChangeDimension();
+-- 
+2.56.1.windows.1
+

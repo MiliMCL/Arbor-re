@@ -113,11 +113,11 @@ public class DialogUtil {
                     builder.addInput(checkbox);
                 }
                 case String stringValue -> {
-                    Input textbox = createTextInput(label, key, stringValue, 300, true, 2147483647, null);
+                    Input textbox = createTextInput(label, key, stringValue, 300, true, 512, null); // Arbor - bounded input length for unattended servers
                     builder.addInput(textbox);
                 }
                 case Number numberValue -> {
-                    Input numberInput = createTextInput(label, key, numberValue.toString(), 300, true, 2147483647, null);
+                    Input numberInput = createTextInput(label, key, numberValue.toString(), 300, true, 32, null); // Arbor - bounded input length for unattended servers
                     builder.addInput(numberInput);
                 }
                 default -> {

@@ -98,7 +98,9 @@ public abstract class TickableStatusBar {
     }
 
     public void applySettings(@NotNull Map<String, Object> settings) {
-        this.updateIntervalInTicks = (int) settings.getOrDefault(SETTING_KEY_UPDATE_INTERVALS, 20);
+        // Arbor start - clamp so a malformed config value cannot cause an ArithmeticException every tick
+        this.updateIntervalInTicks = Math.max(1, (int) settings.getOrDefault(SETTING_KEY_UPDATE_INTERVALS, 20));
+        // Arbor end
         this.enabled = (boolean) settings.getOrDefault(SETTING_KEY_ENABLED, false);
         this.allowPlayerDisplaySwitch = (boolean) settings.getOrDefault(SETTING_ALLOW_PLAYER_DISPLAY_SWITCH, false);
 
