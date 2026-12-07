@@ -1,6 +1,17 @@
 --- a/folia-server/build.gradle.kts
 +++ b/folia-server/build.gradle.kts
-@@ -7,15 +_,16 @@
+@@ -1,21 +_,27 @@
+ import io.papermc.fill.model.BuildChannel
+ import io.papermc.paperweight.attribute.DevBundleOutput
+ import io.papermc.paperweight.util.*
++import java.nio.file.Files
++import java.nio.file.StandardCopyOption
+ import java.time.Instant
++import java.util.zip.ZipEntry
++import java.util.zip.ZipFile
++import java.util.zip.ZipOutputStream
+ 
+ plugins {
      `java-library`
      `maven-publish`
      idea
@@ -148,3 +159,82 @@
  
  // Compile tests with -parameters for better junit parameterized test names
  tasks.compileTestJava {
+@@ -350,6 +_,78 @@
+     classpath(tasks.createPaperclipJar.flatMap { it.outputZip })
+     mainClass.set(null as String?)
+ }
++
++// Arbor start - Make the paperclip jar self-contained for Riceear/Hyacinthusclip
++// hyacinthusweight stores the server/library deltas as .patch files referenced from
++// META-INF/patches.list inside the clip, but Riceear's PatchEntry.applyPatch only looks
++// for those patches inside the original vanilla jar, so startup always fails with
++// NoSuchFileException. Embed every patched output (the patched server jar and the upgraded
++// runtime libraries) straight into the clip and drop patches.list, so the launcher takes
++// its "Located target jar inside jar" path and never applies patches at runtime.
++val embedPaperclipOutputs by tasks.registering {
++    val paperclip = tasks.createPaperclipJar.flatMap { it.outputZip }
++    val bundler = tasks.createBundlerJar.flatMap { it.outputZip }
++
++    inputs.file(paperclip)
++    inputs.file(bundler)
++
++    doLast {
++        val clipFile = paperclip.get().asFile
++        val bundlerFile = bundler.get().asFile
++
++        // patches.list columns: location, originalHash, patchHash, outputHash,
++        // originalPath, patchPath, outputPath
++        val outputs = mutableListOf<Pair<String, String>>()
++        ZipFile(clipFile).use { zip ->
++            val listEntry = zip.getEntry("META-INF/patches.list") ?: return@use
++            zip.getInputStream(listEntry).readBytes().decodeToString().lineSequence()
++                .filter { it.isNotBlank() && !it.startsWith("#") }
++                .forEach { line ->
++                    val parts = line.split('\t')
++                    if (parts.size == 7) outputs += parts[0] to parts[6]
++                }
++        }
++        if (outputs.isEmpty()) {
++            logger.lifecycle("[Arbor] META-INF/patches.list is empty, nothing to embed")
++            return@doLast
++        }
++
++        val embeddedNames = outputs.mapTo(mutableSetOf()) { (location, path) -> "META-INF/$location/$path" }
++        val tmp = clipFile.toPath().resolveSibling(clipFile.name + ".tmp")
++
++        ZipOutputStream(tmp.toFile().outputStream().buffered()).use { out ->
++            ZipFile(clipFile).use { zip ->
++                for (entry in zip.entries()) {
++                    // Drop the runtime patch manifest and avoid duplicate entries
++                    if (entry.name == "META-INF/patches.list" || entry.name in embeddedNames) continue
++                    out.putNextEntry(ZipEntry(entry.name))
++                    if (!entry.isDirectory) {
++                        zip.getInputStream(entry).use { input -> input.copyTo(out) }
++                    }
++                    out.closeEntry()
++                }
++            }
++            ZipFile(bundlerFile).use { zip ->
++                for ((location, path) in outputs) {
++                    val name = "META-INF/$location/$path"
++                    val entry = zip.getEntry(name) ?: error("bundler is missing entry to embed: $name")
++                    out.putNextEntry(ZipEntry(name))
++                    zip.getInputStream(entry).use { input -> input.copyTo(out) }
++                    out.closeEntry()
++                }
++            }
++        }
++
++        Files.move(tmp, clipFile.toPath(), StandardCopyOption.REPLACE_EXISTING)
++        logger.lifecycle("[Arbor] Embedded ${outputs.size} patched output(s) into the paperclip jar and cleared patches.list:")
++        outputs.forEach { (location, path) -> logger.lifecycle("[Arbor]   $location/$path") }
++    }
++}
++
++tasks.named("createPaperclipJar") {
++    finalizedBy(embedPaperclipOutputs)
++}
++// Arbor end
+ 
+ fill {
+     project("folia")
