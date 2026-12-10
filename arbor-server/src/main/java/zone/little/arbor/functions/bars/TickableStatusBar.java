@@ -121,6 +121,14 @@ public abstract class TickableStatusBar {
     }
 
     protected void tick() {
+        // Arbor start - a bar that is disabled, not visible and has never been shown has no
+        // transition to process; skip it entirely. This runs for every player every tick, so
+        // the steady state (all bars off) must not touch the player or the bossbars.
+        if (!this.enabled && !this.visible && !this.lastIsVisible) {
+            return;
+        }
+        // Arbor end
+
         final CraftPlayer apiPlayer = (CraftPlayer) this.player.getBukkitEntity();
         boolean barUpdateRequired = this.tickedCount % this.updateIntervalInTicks == 0;
 

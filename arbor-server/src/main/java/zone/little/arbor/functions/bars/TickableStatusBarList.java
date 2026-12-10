@@ -12,6 +12,7 @@ import org.slf4j.Logger;
 
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.function.Consumer;
 
 public class TickableStatusBarList {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -31,7 +32,9 @@ public class TickableStatusBarList {
         }
     }
 
-    public static void raiseGlobalReload(EnumBarType type) {
+    // Arbor start - shared lookup of the online players for the global reload helpers, so the
+    // server/player-list null checks live in one place
+    private static void forEachPlayer(Consumer<Player> action) {
         final MinecraftServer server = MinecraftServer.getServer();
         if (server == null) {
             return;
@@ -43,24 +46,19 @@ public class TickableStatusBarList {
         }
 
         for (Player playerInList : playerList.getPlayers()) {
-            playerInList.getBukkitEntity().taskScheduler.scheduleOrExecute(_ -> playerInList.statusBarList.reload(type));
+            action.accept(playerInList);
         }
+    }
+    // Arbor end
+
+    public static void raiseGlobalReload(EnumBarType type) {
+        forEachPlayer(playerInList ->
+                playerInList.getBukkitEntity().taskScheduler.scheduleOrExecute(_ -> playerInList.statusBarList.reload(type)));
     }
 
     public static void raiseGlobalReload() {
-        final MinecraftServer server = MinecraftServer.getServer();
-        if (server == null) {
-            return;
-        }
-
-        final PlayerList playerList = server.getPlayerList();
-        if (playerList == null) {
-            return;
-        }
-
-        for (Player playerInList : playerList.getPlayers()) {
-            playerInList.getBukkitEntity().taskScheduler.scheduleOrExecute(_ -> playerInList.statusBarList.reloadAll());
-        }
+        forEachPlayer(playerInList ->
+                playerInList.getBukkitEntity().taskScheduler.scheduleOrExecute(_ -> playerInList.statusBarList.reloadAll()));
     }
 
     public void reloadAll() {

@@ -11,12 +11,29 @@ import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.Enumeration;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 
 public class ClassLoadUtil {
+    // Arbor start - the classpath of a package never changes while the server is running, but
+    // callers (config module discovery) re-scan it on every reload; cache the result per
+    // (package, loader) so a reload does not walk the classpath and Class.forName every class again
+    private static final Map<CacheKey, Collection<Class<?>>> CLASSES_CACHE = new ConcurrentHashMap<>();
+
+    private record CacheKey(String pack, ClassLoader loader) {}
+    // Arbor end
+
     public static @NotNull Collection<Class<?>> getClasses(String pack, ClassLoader loader) {
+        // scanClasses already returns an immutable copy
+        return CLASSES_CACHE.computeIfAbsent(new CacheKey(pack, loader),
+                key -> scanClasses(key.pack(), key.loader()));
+    }
+
+    private static @NotNull List<Class<?>> scanClasses(String pack, ClassLoader loader) {
         Set<Class<?>> classes = new HashSet<>();
         String packageDirName = pack.replace('.', '/');
         Enumeration<URL> dirs;
@@ -44,7 +61,7 @@ public class ClassLoadUtil {
             throw new RuntimeException(e);
         }
 
-        return classes;
+        return List.copyOf(classes);
     }
 
     private static void findClassesInPackageByFile(String packageName, String packagePath, Set<Class<?>> classes) {

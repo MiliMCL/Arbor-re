@@ -9,6 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
+import java.lang.reflect.Constructor;
 import java.util.Map;
 import java.util.function.Supplier;
 
@@ -57,10 +58,25 @@ public enum EnumBarType {
         this.settingsProvider = settingsProvider;
     }
 
+    // Arbor start - cache the reflective constructor per bar class; newBar() runs on every
+    // player join and every status-bar reload, and getConstructor() repeats the lookup plus
+    // access checks each time
+    private static final ClassValue<Constructor<? extends TickableStatusBar>> BAR_CONSTRUCTOR = new ClassValue<>() {
+        @Override
+        protected Constructor<? extends TickableStatusBar> computeValue(Class<?> type) {
+            try {
+                return type.asSubclass(TickableStatusBar.class).getConstructor(Player.class);
+            } catch (NoSuchMethodException e) {
+                throw new IllegalStateException("Status bar " + type.getName() + " has no (Player) constructor", e);
+            }
+        }
+    };
+    // Arbor end
+
     @NotNull
     public TickableStatusBar newBar(Player player) {
         try {
-            return this.clazz.getConstructor(Player.class).newInstance(player);
+            return BAR_CONSTRUCTOR.get(this.clazz).newInstance(player);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

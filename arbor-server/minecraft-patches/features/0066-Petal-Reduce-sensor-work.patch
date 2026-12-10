@@ -11,7 +11,7 @@ diff --git a/net/minecraft/world/entity/Mob.java b/net/minecraft/world/entity/Mo
 index bf56f9b3d35254f18180537830ef78feb9645fcd..e9f3ed9d2bc45788f4629bd55e96403ccd0fc56e 100644
 --- a/net/minecraft/world/entity/Mob.java
 +++ b/net/minecraft/world/entity/Mob.java
-@@ -842,11 +842,12 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
+@@ -842,11 +842,14 @@	public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
              return;
          }
          // Paper end - Allow nerfed mobs to jump and float
@@ -19,7 +19,9 @@ index bf56f9b3d35254f18180537830ef78feb9645fcd..e9f3ed9d2bc45788f4629bd55e96403c
          ProfilerFiller profiler = Profiler.get();
          profiler.push("sensing");
 -        this.sensing.tick();
-+        if (idBasedTickCount % zone.little.arbor.config.modules.optimizations.PetalReduceSensorWorkConfig.delayTicks == 0 || !zone.little.arbor.config.modules.optimizations.PetalReduceSensorWorkConfig.enabled) this.sensing.tick(); // Arbor - Petal - Reduce sensor work
++        // Arbor - Petal - Reduce sensor work
++        final int sensorDelayTicks = zone.little.arbor.config.modules.optimizations.PetalReduceSensorWorkConfig.delayTicks;
++        if (!zone.little.arbor.config.modules.optimizations.PetalReduceSensorWorkConfig.enabled || sensorDelayTicks <= 0 || idBasedTickCount % sensorDelayTicks == 0) this.sensing.tick();
          profiler.pop();
 -        int idBasedTickCount = this.tickCount + this.getId();
 +        //int idBasedTickCount = this.tickCount + this.getId(); // Arbor - Petal - Move up

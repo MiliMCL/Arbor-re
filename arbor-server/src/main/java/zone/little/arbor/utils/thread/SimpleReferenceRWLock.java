@@ -151,9 +151,8 @@ public class SimpleReferenceRWLock {
         return true;
     }
 
-    public boolean isReadLocked() {
-        return (int) COUNT_HANDLE.getVolatile(this) > 0;
-    }
+    // Arbor start - removed isReadLocked(): no callers anywhere in the repository
+    // Arbor end
 
     public void releaseRead() {
         long failures = 1L;

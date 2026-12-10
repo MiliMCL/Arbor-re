@@ -99,12 +99,23 @@ public class ConfigCommandDialog {
                 ));
     }
 
+    // Arbor start - Gson and the Map type are immutable and thread-safe; reusing them avoids
+    // rebuilding the reflective TypeToken on every dialog submit
+    private static final Gson GSON = new Gson();
+    private static final Type MAP_TYPE = new TypeToken<Map<String, String>>() {
+    }.getType();
+    // Arbor end
+
     public static void processSubmit(CommandSender sender, ConfigsInstance config, String[] args) {
         String fullText = String.join(" ", args);
-        Gson gson = new Gson();
-        Type type = new TypeToken<Map<String, String>>() {
-        }.getType();
-        Map<String, String> map = gson.fromJson(fullText, type);
+        Map<String, String> map = GSON.fromJson(fullText, MAP_TYPE);
+        if (map == null) {
+            // gson returns null for blank/"null" input instead of an empty map
+            sender.sendMessage(net.kyori.adventure.text.Component
+                    .text("Apply config update failed: empty input!")
+                    .color(TextColor.color(255, 0, 0)));
+            return;
+        }
         for (Map.Entry<String, String> entry : map.entrySet()) {
             config.setConfig(entry.getKey(), entry.getValue());
         }

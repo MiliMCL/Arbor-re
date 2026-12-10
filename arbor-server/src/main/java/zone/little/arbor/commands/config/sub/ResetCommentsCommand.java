@@ -48,7 +48,9 @@ public class ResetCommentsCommand extends ConfigSubcommand {
 
         @Override
         protected boolean execute(@NotNull CommandContext context) throws CommandSyntaxException {
-            String confirm = context.getArgument(CleanCommand.PathArgument.class);
+            // Arbor start - this subcommand registers its own PathArgument("confirm"); reading
+            // CleanCommand's type was a copy-paste slip
+            String confirm = context.getArgument(PathArgument.class);
             if (!confirm.equals("confirm")) {
                 context.getSender().sendMessage(
                         Component

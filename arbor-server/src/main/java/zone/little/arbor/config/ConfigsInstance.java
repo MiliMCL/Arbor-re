@@ -21,6 +21,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Modifier;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 /**
@@ -38,14 +39,32 @@ public class ConfigsInstance implements ArborConfigsInstance {
     private final String pack;          // Used to find all classes
 
     // Storage collections
-    private final Map<IConfigModule, Set<Exception>> allInstanced = new HashMap<>(); // add exception to map to store exceptions
-    private final Map<String, Object> stagedConfigMap = new HashMap<>();
-    private final Map<String, Object> defaultvalueMap = new HashMap<>();
-    private final Map<String, String[]> suggestionsMap = new HashMap<>();
+    // Arbor start - these maps are written on the global tick thread (load/reload) and by
+    // commands, but read through the public API from any thread (e.g. player chat commands and
+    // plugins on region threads). They are therefore copy-on-write snapshots behind volatile
+    // references: readers never lock and always see one consistent generation instead of a
+    // half-updated HashMap.
+    private volatile Map<IConfigModule, Set<Exception>> allInstanced = new HashMap<>(); // add exception to map to store exceptions
+    private volatile Map<String, Object> stagedConfigMap = new HashMap<>();
+    private volatile Map<String, Object> defaultvalueMap = new HashMap<>();
+    private volatile Map<String, String[]> suggestionsMap = new HashMap<>();
+    // Arbor end
+
+    private static <K, V> Map<K, V> withEntry(final Map<K, V> base, final K key, final V value) {
+        final Map<K, V> copy = new HashMap<>(base);
+        copy.put(key, value);
+        return copy;
+    }
+
+    private static <K, V> Map<K, V> withoutEntry(final Map<K, V> base, final K key) {
+        final Map<K, V> copy = new HashMap<>(base);
+        copy.remove(key);
+        return copy;
+    }
 
     // Constants and state flags
     public boolean alreadyInit = false;
-    private CommentedFileConfig configFileInstance = null;
+    private volatile CommentedFileConfig configFileInstance = null;
 
     /**
      * Private constructor to create a configuration instance
@@ -128,7 +147,7 @@ public class ConfigsInstance implements ArborConfigsInstance {
      * Clear all instantiated modules
      */
     public void dropAllInstanced() {
-        allInstanced.clear();
+        allInstanced = new HashMap<>();
     }
 
     /**
@@ -148,7 +167,11 @@ public class ConfigsInstance implements ArborConfigsInstance {
             entry.getKey().onLoaded(configFileInstance, entry.getValue());
         }
         // if the config load with exceptions but allowed, remove exceptions from the map
-        allInstanced.replaceAll((_, _) -> null);
+        final Map<IConfigModule, Set<Exception>> cleared = new HashMap<>();
+        for (IConfigModule module : allInstanced.keySet()) {
+            cleared.put(module, null);
+        }
+        allInstanced = cleared;
         setupLatch();
     }
 
@@ -164,31 +187,10 @@ public class ConfigsInstance implements ArborConfigsInstance {
         // For each staged config value, update the corresponding field
         for (Map.Entry<IConfigModule, Set<Exception>> entry : allInstanced.entrySet()) {
             IConfigModule module = entry.getKey();
-            Field[] fields = module.getClass().getDeclaredFields();
 
-            for (Field field : fields) {
-                int modifiers = field.getModifiers();
-                if (!(Modifier.isStatic(modifiers) && !Modifier.isFinal(modifiers))) {
-                    continue;
-                }
-
-                ConfigInfo configInfo = field.getAnnotation(ConfigInfo.class);
-                if (configInfo == null || field.getAnnotation(DoNotLoad.class) != null) {
-                    continue;
-                }
-
-                // Build full configuration key
-                ConfigClassInfo classInfo = getConfigClassInfo(module);
-                if (classInfo == null) continue;
-
-                final List<String> keys = new ArrayList<>();
-                String name = classInfo.category().getBaseKeyName();
-                if (name != null) keys.add(name);
-                keys.addAll(List.of(classInfo.directory()));
-                keys.add(classInfo.name());
-                keys.addAll(List.of(configInfo.directory()));
-                keys.add(configInfo.name());
-                final String fullConfigKeyName = String.join(".", keys);
+            for (ConfigurableField configurableField : getConfigurableFields(module)) {
+                final Field field = configurableField.field();
+                final String fullConfigKeyName = configurableField.fullConfigKeyName();
 
                 // Check if this config has a staged value
                 if (stagedConfigMap.containsKey(fullConfigKeyName)) {
@@ -258,7 +260,9 @@ public class ConfigsInstance implements ArborConfigsInstance {
 
         loadCategoryComments(); // load base key comment
 
-        allInstanced.putAll(stagedMap);
+        final Map<IConfigModule, Set<Exception>> merged = new HashMap<>(allInstanced);
+        merged.putAll(stagedMap);
+        allInstanced = merged;
     }
 
     /**
@@ -284,11 +288,13 @@ public class ConfigsInstance implements ArborConfigsInstance {
      */
     private void instanceAllModule() throws NoSuchMethodException, InvocationTargetException,
             InstantiationException, IllegalAccessException {
+        final Map<IConfigModule, Set<Exception>> instanced = new HashMap<>(allInstanced);
         for (Class<?> clazz : ClassLoadUtil.getClasses(pack, loader)) {
             if (IConfigModule.class.isAssignableFrom(clazz)) {
-                allInstanced.put((IConfigModule) clazz.getConstructor().newInstance(), null);
+                instanced.put((IConfigModule) clazz.getConstructor().newInstance(), null);
             }
         }
+        allInstanced = instanced;
     }
 
     /**
@@ -306,11 +312,10 @@ public class ConfigsInstance implements ArborConfigsInstance {
         handleClassLevelComments(configClassInfo, fullConfigBasePath);
 
         // Process each field in the module
-        Field[] fields = singleConfigModule.getClass().getDeclaredFields();
         Set<Exception> exception = new HashSet<>();
-        for (Field field : fields) {
+        for (ConfigurableField configurableField : getConfigurableFields(singleConfigModule)) {
             try {
-                processConfigField(field, singleConfigModule, category, keepComments);
+                processConfigField(configurableField, singleConfigModule, keepComments);
             } catch (Exception e) {
                 exception.add(e);
             }
@@ -324,6 +329,45 @@ public class ConfigsInstance implements ArborConfigsInstance {
     private ConfigClassInfo getConfigClassInfo(IConfigModule singleConfigModule) {
         return singleConfigModule.getClass().getAnnotation(ConfigClassInfo.class);
     }
+
+    // Arbor start - per-class cache of the static, non-final fields carrying a ConfigInfo annotation,
+    // together with their full config key. Both the initial load and every reload used to walk all
+    // declared fields and rebuild these keys (reflection + list building + string joining) each time.
+    private final Map<Class<?>, List<ConfigurableField>> configurableFieldsCache = new ConcurrentHashMap<>();
+
+    private record ConfigurableField(Field field, String fullConfigKeyName) {}
+
+    private List<ConfigurableField> getConfigurableFields(IConfigModule singleConfigModule) {
+        return this.configurableFieldsCache.computeIfAbsent(singleConfigModule.getClass(), clazz -> {
+            final ConfigClassInfo classInfo = clazz.getAnnotation(ConfigClassInfo.class);
+            if (classInfo == null) {
+                return List.of();
+            }
+
+            final List<String> category = buildConfigCategoryPath(classInfo);
+            final List<ConfigurableField> result = new ArrayList<>();
+
+            for (Field field : clazz.getDeclaredFields()) {
+                int modifiers = field.getModifiers();
+                if (!(Modifier.isStatic(modifiers) && !Modifier.isFinal(modifiers))) {
+                    continue;
+                }
+
+                ConfigInfo configInfo = field.getAnnotation(ConfigInfo.class);
+                if (configInfo == null || field.getAnnotation(DoNotLoad.class) != null) {
+                    continue;
+                }
+
+                final List<String> keys = new ArrayList<>(category);
+                keys.addAll(List.of(configInfo.directory()));
+                keys.add(configInfo.name());
+                result.add(new ConfigurableField(field, String.join(".", keys)));
+            }
+
+            return List.copyOf(result);
+        });
+    }
+    // Arbor end
 
     /**
      * Build configuration category path from ConfigClassInfo annotation
@@ -353,27 +397,18 @@ public class ConfigsInstance implements ArborConfigsInstance {
     /**
      * Process a single configuration field
      */
-    private void processConfigField(Field field, @NotNull IConfigModule singleConfigModule,
-                                    List<String> category, boolean keepComments) throws IllegalAccessException {
-        int modifiers = field.getModifiers();
-        if (!(Modifier.isStatic(modifiers) && !Modifier.isFinal(modifiers))) {
+    private void processConfigField(@NotNull ConfigurableField configurableField, @NotNull IConfigModule singleConfigModule,
+                                    boolean keepComments) throws IllegalAccessException {
+        final Field field = configurableField.field();
+        final ConfigInfo configInfo = field.getAnnotation(ConfigInfo.class);
+        if (configInfo == null) {
             return;
         }
 
         // Check for special annotations
-        boolean skipLoad = field.getAnnotation(DoNotLoad.class) != null;
         boolean doNotReload = alreadyInit && field.getAnnotation(HotReloadUnsupported.class) != null;
-        ConfigInfo configInfo = field.getAnnotation(ConfigInfo.class);
 
-        if (skipLoad || configInfo == null) {
-            return;
-        }
-
-        // Build full configuration key
-        final List<String> keys = new ArrayList<>(category);
-        keys.addAll(List.of(configInfo.directory()));
-        keys.add(configInfo.name());
-        final String fullConfigKeyName = String.join(".", keys);
+        final String fullConfigKeyName = configurableField.fullConfigKeyName();
 
         field.setAccessible(true);
         Object currentValue = field.get(null);
@@ -384,7 +419,7 @@ public class ConfigsInstance implements ArborConfigsInstance {
 
         // Store default value if not initialized
         if (!alreadyInit && !removed) {
-            defaultvalueMap.put(fullConfigKeyName, currentValue);
+            defaultvalueMap = withEntry(defaultvalueMap, fullConfigKeyName, currentValue);
         }
 
         // Handle missing or removed configurations
@@ -534,7 +569,7 @@ public class ConfigsInstance implements ArborConfigsInstance {
         if (!alreadyInit) {
             CommandSuggestions commandSuggestions = field.getAnnotation(CommandSuggestions.class);
             if (commandSuggestions != null) {
-                suggestionsMap.put(fullConfigKeyName, commandSuggestions.suggest());
+                suggestionsMap = withEntry(suggestionsMap, fullConfigKeyName, commandSuggestions.suggest());
             }
         }
         if (e0 != null) throw e0;
@@ -553,7 +588,7 @@ public class ConfigsInstance implements ArborConfigsInstance {
             if (actuallyValue instanceof String v) {
                 actuallyValue = parseListFromString(v);
             }
-            stagedConfigMap.remove(fullConfigKeyName);
+            stagedConfigMap = withoutEntry(stagedConfigMap, fullConfigKeyName);
         } else {
             actuallyValue = configFileInstance.get(fullConfigKeyName);
         }
@@ -719,7 +754,7 @@ public class ConfigsInstance implements ArborConfigsInstance {
      */
     public boolean setConfig(String key, Object value) {
         if (configFileInstance.contains(key) && configFileInstance.get(key) != null) {
-            stagedConfigMap.put(key, value);
+            stagedConfigMap = withEntry(stagedConfigMap, key, value);
             return true;
         }
         return false;
@@ -806,7 +841,7 @@ public class ConfigsInstance implements ArborConfigsInstance {
      * Reset configuration by key
      */
     public void resetConfig(String key) {
-        stagedConfigMap.put(key, null);
+        stagedConfigMap = withEntry(stagedConfigMap, key, null);
     }
 
     // Configuration retrieval methods
