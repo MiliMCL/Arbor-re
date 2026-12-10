@@ -76,16 +76,25 @@ public class LevelAwareRegionScheduler extends Scheduler {
             LevelAwareRegionScheduler.this.managedTasks.add(this);
         }
 
-        private void handleParentHalted() {
-            if (this.thisHalted.compareAndSet(false, true)) {
-                final int remaining = LevelAwareRegionScheduler.this.activeCount.decrementAndGet();
-
-                LevelAwareRegionScheduler.this.managedTasks.remove(this);
-
-                if (remaining == 0) {
-                    LevelAwareRegionScheduler.this.allTaskExitedCallback();
-                }
+        // Arbor start - single retirement path shared by runTick/runTasks/cancel/handleParentHalted:
+        // CAS the halted flag, drop the active count and fire the exit callback when this was the
+        // last task of an already-halted scheduler
+        private void retire() {
+            if (!this.thisHalted.compareAndSet(false, true)) {
+                return;
             }
+
+            final int remaining = LevelAwareRegionScheduler.this.activeCount.decrementAndGet();
+            LevelAwareRegionScheduler.this.managedTasks.remove(this);
+
+            if (remaining == 0 && LevelAwareRegionScheduler.this.halted.get()) {
+                LevelAwareRegionScheduler.this.allTaskExitedCallback();
+            }
+        }
+        // Arbor end
+
+        private void handleParentHalted() {
+            this.retire();
         }
 
         @Override
@@ -98,16 +107,11 @@ public class LevelAwareRegionScheduler extends Scheduler {
 
             final boolean notCancelled = this.handle.runTick();
 
-            if (!notCancelled && this.thisHalted.compareAndSet(false, true)) {
-                final int remaining = LevelAwareRegionScheduler.this.activeCount.decrementAndGet();
-                LevelAwareRegionScheduler.this.managedTasks.remove(this);
-
-                // a task may finish naturally in the small window where halt() has already
-                // been signalled but this task passed the halted check; still account for it
-                // so that fullyExited is guaranteed to be set once the last task retires
-                if (remaining == 0 && LevelAwareRegionScheduler.this.halted.get()) {
-                    LevelAwareRegionScheduler.this.allTaskExitedCallback();
-                }
+            // a task may finish naturally in the small window where halt() has already
+            // been signalled but this task passed the halted check; still account for it
+            // so that fullyExited is guaranteed to be set once the last task retires
+            if (!notCancelled) {
+                this.retire();
             }
 
             // resync deadline
@@ -130,13 +134,8 @@ public class LevelAwareRegionScheduler extends Scheduler {
 
             final boolean notCancelled = this.handle.runTasks(canContinue);
 
-            if (!notCancelled && this.thisHalted.compareAndSet(false, true)) {
-                final int remaining = LevelAwareRegionScheduler.this.activeCount.decrementAndGet();
-                LevelAwareRegionScheduler.this.managedTasks.remove(this);
-
-                if (remaining == 0 && LevelAwareRegionScheduler.this.halted.get()) {
-                    LevelAwareRegionScheduler.this.allTaskExitedCallback();
-                }
+            if (!notCancelled) {
+                this.retire();
             }
 
             return notCancelled;
@@ -272,13 +271,8 @@ public class LevelAwareRegionScheduler extends Scheduler {
         if (wrapped != null) {
             final boolean cancelled = this.parent.cancel(wrapped);
 
-            if (cancelled && wrapped.thisHalted.compareAndSet(false, true)) {
-                final int remaining = this.activeCount.decrementAndGet();
-                this.managedTasks.remove(wrapped);
-
-                if (remaining == 0 && this.halted.get()) {
-                    this.allTaskExitedCallback();
-                }
+            if (cancelled) {
+                wrapped.retire();
             }
 
             return cancelled;

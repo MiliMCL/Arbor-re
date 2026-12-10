@@ -82,7 +82,14 @@ public class ToggleCommand extends LiteralNode {
             String name = context.getArgument(PlayerArg.class);
             Player player = Bukkit.getServer().getPlayer(name);
             if (player == null) {
-                player = Bukkit.getServer().getPlayer(UUID.fromString(name));
+                // Arbor start - the argument is free-form text; a non-UUID name must fall through
+                // to the "not found" branch instead of escaping as an IllegalArgumentException
+                try {
+                    player = Bukkit.getServer().getPlayer(UUID.fromString(name));
+                } catch (IllegalArgumentException ex) {
+                    player = null;
+                }
+                // Arbor end
                 if (player == null) {
                     context.getSender().sendMessage(Component.text("Player " + name + " was not found!").color(TextColor.color(255, 0, 0)));
                     return true;

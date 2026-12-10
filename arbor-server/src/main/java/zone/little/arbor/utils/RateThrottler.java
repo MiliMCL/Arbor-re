@@ -39,13 +39,9 @@ public class RateThrottler {
         other.totallyTicked = this.totallyTicked;
     }
 
-    public double getAvgCount() {
-        return (double) this.totalCount / Math.min(this.totallyTicked, 1);
-    }
-
-    public int getCountThisTick() {
-        return this.recordedThisTick;
-    }
+    // Arbor start - removed getAvgCount()/getCountThisTick(): no callers anywhere in the
+    // repository, and both exposed internal counters without serving any behaviour
+    // Arbor end
 
     public boolean isOutOfRate(int expected) {
         return this.recordedThisTick >= expected;

@@ -76,6 +76,21 @@ public class BufferedLinearRegionFileFlusher implements Runnable {
 
         final List<BufferedLinearRegionFile> toRemove = new ObjectArrayList<>();
         for (BufferedLinearRegionFile file : copied) {
+            // Arbor start - cheap volatile pre-checks before taking the read lock: on every scan
+            // the vast majority of files are either closed or have nothing to flush, and the
+            // lock round trip is pure overhead for them. The closed state is re-verified under
+            // the lock below, so this only ever removes work, never changes behaviour.
+            if (file.isClosedRaw()) {
+                toRemove.add(file);
+                continue;
+            }
+
+            // skip non sync-required files
+            if (!file.shouldSync()) {
+                continue;
+            }
+            // Arbor end
+
             // try acquiring the read lock
             if (!file.softReadLock()) {
                 // if the read lock is unacquirable, it might mean there is another operations is processing(might be a writing operation)

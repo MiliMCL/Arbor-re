@@ -18,14 +18,12 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.UnmodifiableView;
 import org.jspecify.annotations.NonNull;
 
-import java.text.DecimalFormat;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 public class RegionBar extends TickableStatusBar {
-    private final ThreadLocal<DecimalFormat> ONE_DECIMAL_PLACES = ThreadLocal.withInitial(() -> new DecimalFormat("#,##0.0"));
-
     public RegionBar(Player player) {
         super(player);
     }
@@ -55,10 +53,14 @@ public class RegionBar extends TickableStatusBar {
         final int entityCount = regionStats.getEntityCount();
 
         final double utilisationPercent = utilisation * 100.0;
-        final String formattedUtil = ONE_DECIMAL_PLACES.get().format(utilisationPercent);
+        // Arbor start - always format with Locale.ROOT so the decimal separator is '.' no matter
+        // which locale the server runs under (the old default-locale DecimalFormat could emit
+        // ',' and the value was parsed back with Double.parseDouble, which only accepts '.')
+        final String formattedUtil = String.format(Locale.ROOT, "%.1f", utilisationPercent);
+        // Arbor end
         final Component message = MiniMessage.miniMessage().deserialize(
                 RegionBarConfig.regionBarFormat,
-                Placeholder.component("util", getUtilComponent(formattedUtil)),
+                Placeholder.component("util", getUtilComponent(utilisationPercent, formattedUtil)),
                 Placeholder.component("chunks", getChunksComponent(chunkCount)),
                 Placeholder.component("players", getPlayersComponent(playerCount)),
                 Placeholder.component("entities", getEntitiesComponent(entityCount))
@@ -90,8 +92,8 @@ public class RegionBar extends TickableStatusBar {
         return Component.text(chunks);
     }
 
-    private static @NotNull Component getUtilComponent(String formattedUtil) {
-        return cachedText(textPlaceholderForUtil(Double.parseDouble(formattedUtil)), formattedUtil + "%");
+    private static @NotNull Component getUtilComponent(double utilisationPercent, String formattedUtil) {
+        return cachedText(textPlaceholderForUtil(utilisationPercent), formattedUtil + "%");
     }
 
     private static BossBar.Color barColorForUtil(double util) {

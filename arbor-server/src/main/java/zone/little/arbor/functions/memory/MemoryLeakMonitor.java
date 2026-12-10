@@ -192,7 +192,9 @@ public class MemoryLeakMonitor {
         }
     }
 
-    private List<ClassGrowth> diffHistogram() {
+    // Arbor start - capture() is expensive (near STW) and runs from both the sampling worker
+    // and the command thread, so the baseline compare-and-set must be serialised
+    private synchronized List<ClassGrowth> diffHistogram() {
         final Map<String, ClassHistogram.Entry> current = ClassHistogram.capture();
         if (current.isEmpty()) {
             return List.of();
@@ -219,6 +221,7 @@ public class MemoryLeakMonitor {
         final int limit = Math.min(MemoryLeakConfig.topClassCount, result.size());
         return new ArrayList<>(result.subList(0, limit));
     }
+    // Arbor end
 
     private void printWarning(LeakReport report) {
         LOGGER.warn("Suspected memory leak: tenured heap growing at {}/s, usage {} ({}), full GC count {}",

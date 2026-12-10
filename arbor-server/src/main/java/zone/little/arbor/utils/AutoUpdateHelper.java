@@ -53,16 +53,18 @@ public final class AutoUpdateHelper {
         ensureWorkingDirectories();
         refreshApiBase();
 
+        // Arbor start - do not spin up the scheduler thread when there is nothing to schedule
+        if (AutoUpdateConfig.checkTimes.isEmpty()) {
+            LOGGER.warn("Arbor auto-update is enabled, but misc.auto_update.check_times is empty.");
+            return;
+        }
+
         scheduler = Executors.newSingleThreadScheduledExecutor(task -> {
             final Thread thread = new Thread(task, "Arbor Auto Update Scheduler");
             thread.setDaemon(true);
             return thread;
         });
-
-        if (AutoUpdateConfig.checkTimes.isEmpty()) {
-            LOGGER.warn("Arbor auto-update is enabled, but misc.auto_update.check_times is empty.");
-            return;
-        }
+        // Arbor end
 
         final LocalTime currentTime = LocalTime.now();
 

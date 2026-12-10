@@ -33,14 +33,17 @@ index 8bf489874cd4d2b7e3779a6565f13511938754ed..a3c47afe2ca19e2d024f194126e45c30
          this.tickSensors(level, body);
          this.startEachNonRunningBehavior(level, body);
          this.tickEachRunningBehavior(level, body);
-@@ -399,8 +399,8 @@ public class Brain<E extends LivingEntity> {
+@@ -399,8 +399,11 @@ public class Brain<E extends LivingEntity> {
          }
      }
  
 -    private void forgetOutdatedMemories() {
 -        this.memories.values().forEach(MemorySlot::tick);
 +    private void forgetOutdatedMemories(E body) { // Arbor - Add config to force clean entity memory that don't belong to current tick region
-+        this.memories.values().forEach(slot -> slot.tick(body)); // Arbor - Add config to force clean entity memory that don't belong to current tick region
++        // Arbor - plain loop: no lambda allocation on every brain tick
++        for (final MemorySlot<?> slot : this.memories.values()) {
++            slot.tick(body);
++        }
      }
  
      public void stopAll(final ServerLevel level, final E body) {
@@ -133,22 +136,31 @@ index 88a89b4c72cc99dc89d3f3cc928b2dfda4125759..255cb7382b24687b6ad98e8ba28f7b6f
          if (this.hasValue() && this.canExpire()) {
              if (this.hasExpired()) {
                  this.clear();
-@@ -21,6 +21,41 @@ public class MemorySlot<T> {
+@@ -21,6 +21,50 @@	public class MemorySlot<T> {
                  this.timeToLive--;
              }
          }
 +        // Arbor start - Add config to force clean entity memory that don't belong to current tick region
++        // hoist the switches: when all cleanup options are off (the default) this tick must do
++        // nothing at all, and it runs for every memory slot of every mob every tick
++        final boolean cleanupEntity = zone.little.arbor.config.modules.fixes.ForceCleanupEntityBrainMemoryConfig.enabledForEntity;
++        final boolean cleanupBlockPos = zone.little.arbor.config.modules.fixes.ForceCleanupEntityBrainMemoryConfig.enabledForBlockPos;
++        final boolean cleanupPositionTracker = zone.little.arbor.config.modules.fixes.ForceCleanupEntityBrainMemoryConfig.enabledForPositionTracker;
++        if (!cleanupEntity && !cleanupBlockPos && !cleanupPositionTracker) {
++            return;
++        }
++
 +        final net.minecraft.world.level.Level ownerLevel = owner.level();
 +
 +        // type: entity
-+        if (zone.little.arbor.config.modules.fixes.ForceCleanupEntityBrainMemoryConfig.enabledForEntity && this.value instanceof net.minecraft.world.entity.Entity entity) {
++        if (cleanupEntity && this.value instanceof net.minecraft.world.entity.Entity entity) {
 +            if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(entity)) {
 +                this.clear();
 +            }
 +        }
 +
 +        // type: block_pos
-+        if (zone.little.arbor.config.modules.fixes.ForceCleanupEntityBrainMemoryConfig.enabledForBlockPos && this.value instanceof net.minecraft.core.BlockPos blockPos) {
++        if (cleanupBlockPos && this.value instanceof net.minecraft.core.BlockPos blockPos) {
 +            if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(ownerLevel, blockPos)) {
 +                this.clear();
 +            }
@@ -156,7 +168,7 @@ index 88a89b4c72cc99dc89d3f3cc928b2dfda4125759..255cb7382b24687b6ad98e8ba28f7b6f
 +
 +
 +        //type: position_tracker and walk_target
-+        if (zone.little.arbor.config.modules.fixes.ForceCleanupEntityBrainMemoryConfig.enabledForPositionTracker) {
++        if (cleanupPositionTracker) {
 +            net.minecraft.world.entity.ai.behavior.PositionTracker tracker = null;
 +
 +            if (value instanceof net.minecraft.world.entity.ai.behavior.PositionTracker positionTracker) {
@@ -167,7 +179,7 @@ index 88a89b4c72cc99dc89d3f3cc928b2dfda4125759..255cb7382b24687b6ad98e8ba28f7b6f
 +                tracker = walkTarget.getTarget();
 +            }
 +
-+            if (tracker != null && !tracker.checkThread(owner.level())) {
++            if (tracker != null && !tracker.checkThread(ownerLevel)) {
 +                this.clear();
 +            }
 +        }

@@ -299,9 +299,12 @@ public class LinearRegionFile implements IRegionFile {
         }
     }
 
-    public static int SAVE_THREAD_MAX_COUNT = 6;
-    public static int SAVE_DELAY_MS = 100;
-    public static boolean USE_VIRTUAL_THREAD = true;
+    // Arbor start - these are written by the config reload path and read by the per-file IO
+    // threads, so they must be visible across threads
+    public static volatile int SAVE_THREAD_MAX_COUNT = 6;
+    public static volatile int SAVE_DELAY_MS = 100;
+    public static volatile boolean USE_VIRTUAL_THREAD = true;
+    // Arbor end
     private static final Object saveLock = new Object();
     private static int activeSaveThreads = 0;
 
@@ -424,39 +427,35 @@ public class LinearRegionFile implements IRegionFile {
         dataStream.writeByte(0); // End of NBT features
     }
 
-    private void writeNBTFeature(DataOutputStream dataStream, String featureName, int featureValue) throws IOException {
-        byte[] featureNameBytes = featureName.getBytes();
-        dataStream.writeByte(featureNameBytes.length);
-        dataStream.write(featureNameBytes);
-        dataStream.writeInt(featureValue);
-    }
-
     public static final int MAX_CHUNK_SIZE = 500 * 1024 * 1024; // Abomination - prevent chunk dupe
 
     public synchronized void write(ChunkPos pos, ByteBuffer buffer) {
         openRegionFile();
         openBucket(pos.x(), pos.z());
-        try {
-            byte[] b = toByteArray(new ByteArrayInputStream(buffer.array()));
-            int uncompressedSize = b.length;
+        // Arbor start - honour the buffer position/limit. The caller passes
+        // ByteBuffer.wrap(buf, 0, count) where buf is a ByteArrayOutputStream backing array
+        // that grows by doubling, so buffer.array() can be much larger than the actual chunk
+        // data; compressing and recording the whole array wastes space and CPU per chunk.
+        final int length = buffer.remaining();
+        byte[] b = new byte[length];
+        buffer.get(b);
+        // Arbor end
+        int uncompressedSize = b.length;
 
-            if (uncompressedSize > MAX_CHUNK_SIZE) {
-                LOGGER.error("Chunk dupe attempt " + this.regionFile);
-                clear(pos);
-            } else {
-                int maxCompressedLength = this.compressor.maxCompressedLength(b.length);
-                byte[] compressed = new byte[maxCompressedLength];
-                int compressedLength = this.compressor.compress(b, 0, b.length, compressed, 0, maxCompressedLength);
-                b = new byte[compressedLength];
-                System.arraycopy(compressed, 0, b, 0, compressedLength);
+        if (uncompressedSize > MAX_CHUNK_SIZE) {
+            LOGGER.error("Chunk dupe attempt " + this.regionFile);
+            clear(pos);
+        } else {
+            int maxCompressedLength = this.compressor.maxCompressedLength(b.length);
+            byte[] compressed = new byte[maxCompressedLength];
+            int compressedLength = this.compressor.compress(b, 0, b.length, compressed, 0, maxCompressedLength);
+            b = new byte[compressedLength];
+            System.arraycopy(compressed, 0, b, 0, compressedLength);
 
-                int index = getChunkIndex(pos.x(), pos.z());
-                this.buffer[index] = b;
-                this.chunkTimestamps[index] = getTimestamp();
-                this.bufferUncompressedSize[getChunkIndex(pos.x(), pos.z())] = uncompressedSize;
-            }
-        } catch (IOException e) {
-            LOGGER.error("Chunk write IOException " + e + " " + this.regionFile);
+            int index = getChunkIndex(pos.x(), pos.z());
+            this.buffer[index] = b;
+            this.chunkTimestamps[index] = getTimestamp();
+            this.bufferUncompressedSize[getChunkIndex(pos.x(), pos.z())] = uncompressedSize;
         }
         markToSave();
     }
@@ -490,18 +489,6 @@ public class LinearRegionFile implements IRegionFile {
             ByteBuffer bytebuffer = ByteBuffer.wrap(this.buf, 0, this.count);
             LinearRegionFile.this.write(this.pos, bytebuffer);
         }
-    }
-
-    private byte[] toByteArray(InputStream in) throws IOException {
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        byte[] tempBuffer = new byte[4096];
-
-        int length;
-        while ((length = in.read(tempBuffer)) >= 0) {
-            out.write(tempBuffer, 0, length);
-        }
-
-        return out.toByteArray();
     }
 
     @Nullable
