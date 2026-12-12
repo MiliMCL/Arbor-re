@@ -5,10 +5,9 @@ Subject: [PATCH] Fix region split NPE for orphaned connections
 
 
 diff --git a/io/papermc/paper/threadedregions/RegionizedWorldData.java b/io/papermc/paper/threadedregions/RegionizedWorldData.java
-index c0b70c95ccc3463937d600328c3bad62ed7f2dc4..d60ecc0b3272565e902a22712cec33acd2c6fbf0 100644
 --- a/io/papermc/paper/threadedregions/RegionizedWorldData.java
 +++ b/io/papermc/paper/threadedregions/RegionizedWorldData.java
-@@ -76,6 +76,23 @@ public final class RegionizedWorldData {
+@@ -72,6 +72,23 @@
  
      private static final Entity[] EMPTY_ENTITY_ARRAY = new Entity[0];
  
@@ -32,7 +31,7 @@ index c0b70c95ccc3463937d600328c3bad62ed7f2dc4..d60ecc0b3272565e902a22712cec33ac
      public static final RegionizedData.RegioniserCallback<RegionizedWorldData> REGION_CALLBACK = new RegionizedData.RegioniserCallback<>() {
          @Override
          public void merge(final RegionizedWorldData from, final RegionizedWorldData into, final long fromTickOffset) {
-@@ -214,7 +231,12 @@ public final class RegionizedWorldData {
+@@ -180,7 +197,12 @@
                      continue;
                  }
  
@@ -46,7 +45,7 @@ index c0b70c95ccc3463937d600328c3bad62ed7f2dc4..d60ecc0b3272565e902a22712cec33ac
              }
              for (var entry : from.itemEntityMovementTrackerMap.entrySet()) {
                  final long key = entry.getKey();
-@@ -228,17 +250,21 @@ public final class RegionizedWorldData {
+@@ -194,17 +216,21 @@
                      continue;
                  }
  
@@ -74,3 +73,4 @@ index c0b70c95ccc3463937d600328c3bad62ed7f2dc4..d60ecc0b3272565e902a22712cec33ac
              }
              // entities
              for (final ServerPlayer player : from.localPlayers) {
+

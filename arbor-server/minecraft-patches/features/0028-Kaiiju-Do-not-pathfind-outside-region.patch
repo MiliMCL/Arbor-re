@@ -21,3 +21,4 @@ index b40da004b5281a041ee896ae176bfb9c4660f353..ffb8a725c41d49a0f0e023ab37bb7706
          this.speedModifier = walkTarget.getSpeedModifier();
          Brain<?> brain = body.getBrain();
          if (this.reachedTarget(body, walkTarget)) {
+

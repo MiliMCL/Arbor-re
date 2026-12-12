@@ -1,17 +1,10 @@
 pluginManagement {
-    val weightVersion: String by settings
-
     repositories {
         gradlePluginPortal()
         mavenLocal()
         maven("https://repo.papermc.io/repository/maven-public/")
         maven("https://repo.bacteriawa.com/repository/maven-public/")
         maven("https://repo.littleovo.cn/public")
-    }
-
-    plugins {
-        id("moe.luminolmc.hyacinthusweight.patcher") version weightVersion
-        id("moe.luminolmc.hyacinthusweight.core") version weightVersion
     }
 }
 

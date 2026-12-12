@@ -17,3 +17,4 @@ index 8a720ef5cd10bf04e97fb34c1ca0f0b265e98468..1468a9164c3592e78af7fb0f6b45eb7b
          this.raw = raw;
          this.parsed = parsed;
      }
+

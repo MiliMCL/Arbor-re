@@ -30,3 +30,4 @@ index 53131c1b8d5562f9a1b45dfab4fdbdd37b655139..c176c5b70e45969739278229c71531e4
                              .ifPresent(
                                  // Paper start - Improve performance of PoiCompetitorScan by unrolling stream
                                  // The previous logic used Stream#reduce to simulate a form of single-iteration bubble sort
+

@@ -17,6 +17,7 @@ index 89017af09ce32e7a66014fc3aeb50155921252a5..9c4068eb9f2297071738adb2f5f926d4
              warnedAboutDeprecationOnEnable = true;
          }
      }
+
 diff --git a/src/main/java/org/bukkit/command/SimpleCommandMap.java b/src/main/java/org/bukkit/command/SimpleCommandMap.java
 index ad1330d87223dfcf3c9da40aa5ece8c21141f0d6..5e4bdd34e082981fc680d635441a8ca41c15a010 100644
 --- a/src/main/java/org/bukkit/command/SimpleCommandMap.java
@@ -30,6 +31,7 @@ index ad1330d87223dfcf3c9da40aa5ece8c21141f0d6..5e4bdd34e082981fc680d635441a8ca4
      }
  
      public void setFallbackCommands() {
+
 diff --git a/src/main/java/org/bukkit/plugin/SimplePluginManager.java b/src/main/java/org/bukkit/plugin/SimplePluginManager.java
 index 457e75bbecb70ac3da4c21382f97d68de5a00547..b63c9f343e487870a749c6e075b40980f78ddefc 100644
 --- a/src/main/java/org/bukkit/plugin/SimplePluginManager.java
@@ -43,3 +45,4 @@ index 457e75bbecb70ac3da4c21382f97d68de5a00547..b63c9f343e487870a749c6e075b40980
      }
  
      // Paper start
+

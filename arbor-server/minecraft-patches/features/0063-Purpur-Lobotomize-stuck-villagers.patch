@@ -8,10 +8,9 @@ As part of: Purpur (https://github.com/PurpurMC/Purpur/blob/09f547de09fc5d886f18
 Licensed under: MIT (https://github.com/PurpurMC/Purpur/blob/09f547de09fc5d886f18f6d99ff389289766ec9d/LICENSE)
 
 diff --git a/net/minecraft/world/entity/npc/villager/Villager.java b/net/minecraft/world/entity/npc/villager/Villager.java
-index 0869ecb4b7fe07efa33d521bef2f525955bd3c30..445624c1e7d6c212f8aa5b55e315d672730aaf02 100644
 --- a/net/minecraft/world/entity/npc/villager/Villager.java
 +++ b/net/minecraft/world/entity/npc/villager/Villager.java
-@@ -190,6 +190,53 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
+@@ -187,6 +187,53 @@
          this.setCanPickUpLoot(true);
      }
  
@@ -65,7 +64,7 @@ index 0869ecb4b7fe07efa33d521bef2f525955bd3c30..445624c1e7d6c212f8aa5b55e315d672
      @Override
      public Brain<Villager> getBrain() {
          return (Brain<Villager>)super.getBrain();
-@@ -259,11 +306,20 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
+@@ -252,11 +299,20 @@
          // Paper start - EAR 2
          this.customServerAiStep(level, false);
      }
@@ -85,5 +84,6 @@ index 0869ecb4b7fe07efa33d521bef2f525955bd3c30..445624c1e7d6c212f8aa5b55e315d672
          if (!inactive) this.getBrain().tick(level, this); // Paper - EAR 2
 +        else if (this.isLobotomized && shouldRestock(level)) restock(); // Purpur - Lobotomize stuck villagers
          profiler.pop();
-         if (this.assignProfessionWhenSpawned) {
-             this.assignProfessionWhenSpawned = false;
+         if (this.lastTradedPlayer != null) {
+             level.onReputationEvent(ReputationEventType.TRADE, this.lastTradedPlayer, this);
+

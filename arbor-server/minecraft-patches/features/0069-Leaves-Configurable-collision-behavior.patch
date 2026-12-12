@@ -54,3 +54,4 @@ index 8d2518600ad518999b75124f0a87db9efe541f2e..4240339f30a5b8ab0394f11420bddff9
      public static boolean getEntityHardCollisions(final Level world, final Entity entity, AABB aabb,
                                                    final List<AABB> into, final int collisionFlags, final Predicate<Entity> predicate) {
          final boolean checkOnly = (collisionFlags & COLLISION_FLAG_CHECK_ONLY) != 0;
+

@@ -17,3 +17,4 @@ index 79518cbca7760f710130509d93d27fb017d67159..46b08d0a138f37e5c1cb5c96d8b3b679
          } catch (java.io.IOException ignore) {
          }
          // Paper end - Improve ServerGUI
+

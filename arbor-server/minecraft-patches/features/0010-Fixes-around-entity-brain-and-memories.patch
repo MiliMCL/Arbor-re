@@ -5,10 +5,9 @@ Subject: [PATCH] Fixes around entity brain and memories
 
 
 diff --git a/net/minecraft/world/entity/Mob.java b/net/minecraft/world/entity/Mob.java
-index 3b1c3e84ab24b6e3a0e4d129b3617b393b6d6651..58bd6208cfb37246e6d45738620766d67f16a4e1 100644
 --- a/net/minecraft/world/entity/Mob.java
 +++ b/net/minecraft/world/entity/Mob.java
-@@ -299,6 +299,11 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
+@@ -304,6 +304,11 @@
          if (Objects.equals(currentTarget, target)) {
              return false;
          }
@@ -20,11 +19,11 @@ index 3b1c3e84ab24b6e3a0e4d129b3617b393b6d6651..58bd6208cfb37246e6d45738620766d6
          LivingEntity originalTarget = target;
          target = asValidTarget(target);
          if (reason != null) {
+
 diff --git a/net/minecraft/world/entity/ai/Brain.java b/net/minecraft/world/entity/ai/Brain.java
-index e097bc1268b4050e3948413c52dea69950858458..0373feed3be4c361b4aa09508dd51a517ba17736 100644
 --- a/net/minecraft/world/entity/ai/Brain.java
 +++ b/net/minecraft/world/entity/ai/Brain.java
-@@ -383,7 +383,7 @@ public class Brain<E extends LivingEntity> {
+@@ -383,7 +383,7 @@
      }
  
      public void tick(final ServerLevel level, final E body) {
@@ -33,7 +32,7 @@ index e097bc1268b4050e3948413c52dea69950858458..0373feed3be4c361b4aa09508dd51a51
          this.tickSensors(level, body);
          this.startEachNonRunningBehavior(level, body);
          this.tickEachRunningBehavior(level, body);
-@@ -395,8 +395,11 @@ public class Brain<E extends LivingEntity> {
+@@ -395,8 +395,11 @@
          }
      }
  
@@ -47,11 +46,11 @@ index e097bc1268b4050e3948413c52dea69950858458..0373feed3be4c361b4aa09508dd51a51
      }
  
      public void stopAll(final ServerLevel level, final E body) {
+
 diff --git a/net/minecraft/world/entity/ai/behavior/BehaviorUtils.java b/net/minecraft/world/entity/ai/behavior/BehaviorUtils.java
-index f744ecd20dc70786311a7162b52aa4ceca0717db..523c6c0b85043090c96e1deeefff55a706ffff2e 100644
 --- a/net/minecraft/world/entity/ai/behavior/BehaviorUtils.java
 +++ b/net/minecraft/world/entity/ai/behavior/BehaviorUtils.java
-@@ -81,6 +81,11 @@ public class BehaviorUtils {
+@@ -81,6 +81,11 @@
      public static void setWalkAndLookTargetMemories(
          final LivingEntity walker, final PositionTracker target, final float speedModifier, final int closeEnoughDistance
      ) {
@@ -63,11 +62,11 @@ index f744ecd20dc70786311a7162b52aa4ceca0717db..523c6c0b85043090c96e1deeefff55a7
          WalkTarget walkTarget = new WalkTarget(target, speedModifier, closeEnoughDistance);
          walker.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, target);
          walker.getBrain().setMemory(MemoryModuleType.WALK_TARGET, walkTarget);
+
 diff --git a/net/minecraft/world/entity/ai/behavior/BlockPosTracker.java b/net/minecraft/world/entity/ai/behavior/BlockPosTracker.java
-index 68251875edfa47ac34c64f99510998ad4bbb14b4..8c325f6fe211bb1ed0f5bd963a9f0c2fdf89fd38 100644
 --- a/net/minecraft/world/entity/ai/behavior/BlockPosTracker.java
 +++ b/net/minecraft/world/entity/ai/behavior/BlockPosTracker.java
-@@ -37,4 +37,11 @@ public class BlockPosTracker implements PositionTracker {
+@@ -37,4 +37,11 @@
      public String toString() {
          return "BlockPosTracker{blockPos=" + this.blockPos + ", centerPosition=" + this.centerPosition + "}";
      }
@@ -79,11 +78,11 @@ index 68251875edfa47ac34c64f99510998ad4bbb14b4..8c325f6fe211bb1ed0f5bd963a9f0c2f
 +    }
 +    // Arbor end
  }
+
 diff --git a/net/minecraft/world/entity/ai/behavior/EntityTracker.java b/net/minecraft/world/entity/ai/behavior/EntityTracker.java
-index 3ac52b025ac3e1a3f9135b8e593a385a847afe0f..67fa72887e765eea0b1f5c2e3a14fd936d19302e 100644
 --- a/net/minecraft/world/entity/ai/behavior/EntityTracker.java
 +++ b/net/minecraft/world/entity/ai/behavior/EntityTracker.java
-@@ -55,4 +55,11 @@ public class EntityTracker implements PositionTracker {
+@@ -55,4 +55,11 @@
      public String toString() {
          return "EntityTracker for " + this.entity;
      }
@@ -95,11 +94,11 @@ index 3ac52b025ac3e1a3f9135b8e593a385a847afe0f..67fa72887e765eea0b1f5c2e3a14fd93
 +    }
 +    // Arbor end
  }
+
 diff --git a/net/minecraft/world/entity/ai/behavior/PositionTracker.java b/net/minecraft/world/entity/ai/behavior/PositionTracker.java
-index ce6cf5ecfb190428e3ef9b7dd39c98e3d27a7b9d..fdf1fd84bb7144a2fb811adffc71e033248f11cd 100644
 --- a/net/minecraft/world/entity/ai/behavior/PositionTracker.java
 +++ b/net/minecraft/world/entity/ai/behavior/PositionTracker.java
-@@ -10,4 +10,7 @@ public interface PositionTracker {
+@@ -10,4 +10,7 @@
      BlockPos currentBlockPosition();
  
      boolean isVisibleBy(final LivingEntity body);
@@ -107,11 +106,11 @@ index ce6cf5ecfb190428e3ef9b7dd39c98e3d27a7b9d..fdf1fd84bb7144a2fb811adffc71e033
 +
 +    boolean checkThread(net.minecraft.world.level.Level currOwnedByLevel); // Arbor - Fix a series issue around entity memory typed GlobalPos and WalkTarget
  }
+
 diff --git a/net/minecraft/world/entity/ai/behavior/SleepInBed.java b/net/minecraft/world/entity/ai/behavior/SleepInBed.java
-index 16017d819c28b077f732e2ef571eac179d24e323..29e251640869aee20e4eff07a0c8e3f19b6edfb2 100644
 --- a/net/minecraft/world/entity/ai/behavior/SleepInBed.java
 +++ b/net/minecraft/world/entity/ai/behavior/SleepInBed.java
-@@ -57,6 +57,11 @@ public class SleepInBed extends Behavior<LivingEntity> {
+@@ -57,6 +57,11 @@
              }
          }
  
@@ -122,12 +121,12 @@ index 16017d819c28b077f732e2ef571eac179d24e323..29e251640869aee20e4eff07a0c8e3f1
 +        // Arbor -end
          BlockState blockState = level.getBlockStateIfLoaded(target.pos()); // Paper - Prevent sync chunk loads when villagers try to find beds
          if (blockState == null) return false; // Paper - Prevent sync chunk loads when villagers try to find beds
-         return target.pos().closerToCenterThan(body.position(), 2.0) && blockState.is(BlockTags.BEDS) && !blockState.getValue(BedBlock.OCCUPIED);
+         return target.pos().closerToCenterThan(body.position(), 2.0)
+
 diff --git a/net/minecraft/world/entity/ai/memory/MemorySlot.java b/net/minecraft/world/entity/ai/memory/MemorySlot.java
-index 88a89b4c72cc99dc89d3f3cc928b2dfda4125759..255cb7382b24687b6ad98e8ba28f7b6ff4011f89 100644
 --- a/net/minecraft/world/entity/ai/memory/MemorySlot.java
 +++ b/net/minecraft/world/entity/ai/memory/MemorySlot.java
-@@ -13,7 +13,7 @@ public class MemorySlot<T> {
+@@ -13,7 +13,7 @@
          this.timeToLive = timeToLive;
      }
  
@@ -136,7 +135,7 @@ index 88a89b4c72cc99dc89d3f3cc928b2dfda4125759..255cb7382b24687b6ad98e8ba28f7b6f
          if (this.hasValue() && this.canExpire()) {
              if (this.hasExpired()) {
                  this.clear();
-@@ -21,6 +21,50 @@	public class MemorySlot<T> {
+@@ -21,6 +21,50 @@
                  this.timeToLive--;
              }
          }
@@ -187,11 +186,11 @@ index 88a89b4c72cc99dc89d3f3cc928b2dfda4125759..255cb7382b24687b6ad98e8ba28f7b6f
      }
  
      public static <T> MemorySlot<T> create() {
+
 diff --git a/net/minecraft/world/entity/ai/navigation/FlyingPathNavigation.java b/net/minecraft/world/entity/ai/navigation/FlyingPathNavigation.java
-index e44814cfb6afb594456b8215bd13a92e93de2c85..94a08bebea84aea772121ff78c0d8b6b7f789c68 100644
 --- a/net/minecraft/world/entity/ai/navigation/FlyingPathNavigation.java
 +++ b/net/minecraft/world/entity/ai/navigation/FlyingPathNavigation.java
-@@ -60,6 +60,17 @@ public class FlyingPathNavigation extends PathNavigation {
+@@ -60,6 +60,17 @@
  
              if (!this.isDone()) {
                  Vec3 target = this.path.getNextEntityPos(this.mob);
@@ -209,11 +208,11 @@ index e44814cfb6afb594456b8215bd13a92e93de2c85..94a08bebea84aea772121ff78c0d8b6b
                  this.mob.getMoveControl().setWantedPosition(target.x, target.y, target.z, this.speedModifier);
              }
          }
+
 diff --git a/net/minecraft/world/entity/ai/navigation/PathNavigation.java b/net/minecraft/world/entity/ai/navigation/PathNavigation.java
-index 2ea1ec39a37899ae1510d0036aa670e758077537..fcc997363535e2ea8a368bb86d7a6c4edf03cc33 100644
 --- a/net/minecraft/world/entity/ai/navigation/PathNavigation.java
 +++ b/net/minecraft/world/entity/ai/navigation/PathNavigation.java
-@@ -187,6 +187,18 @@ public abstract class PathNavigation {
+@@ -187,6 +187,18 @@
                  }
              }
          }
@@ -232,7 +231,7 @@ index 2ea1ec39a37899ae1510d0036aa670e758077537..fcc997363535e2ea8a368bb86d7a6c4e
          // Paper end - EntityPathfindEvent
          ProfilerFiller profiler = Profiler.get();
          profiler.push("pathfind");
-@@ -286,6 +298,17 @@ public abstract class PathNavigation {
+@@ -290,6 +302,17 @@
  
              if (!this.isDone()) {
                  Vec3 target = this.path.getNextEntityPos(this.mob);
@@ -250,11 +249,11 @@ index 2ea1ec39a37899ae1510d0036aa670e758077537..fcc997363535e2ea8a368bb86d7a6c4e
                  this.mob.getMoveControl().setWantedPosition(target.x, this.getGroundY(target), target.z, this.speedModifier);
              }
          }
+
 diff --git a/net/minecraft/world/entity/animal/allay/AllayAi.java b/net/minecraft/world/entity/animal/allay/AllayAi.java
-index c3667e7997551e0f5ce63bc6ee890082d1431400..e3c03ad9ab2c68603e7f717ce0264be4f71a8792 100644
 --- a/net/minecraft/world/entity/animal/allay/AllayAi.java
 +++ b/net/minecraft/world/entity/animal/allay/AllayAi.java
-@@ -112,6 +112,17 @@ public class AllayAi {
+@@ -122,6 +122,17 @@
          Optional<GlobalPos> likedNoteblockPos = brain.getMemory(MemoryModuleType.LIKED_NOTEBLOCK_POSITION);
          if (likedNoteblockPos.isPresent()) {
              GlobalPos position = likedNoteblockPos.get();
@@ -272,11 +271,11 @@ index c3667e7997551e0f5ce63bc6ee890082d1431400..e3c03ad9ab2c68603e7f717ce0264be4
              if (shouldDepositItemsAtLikedNoteblock(allay, brain, position)) {
                  return Optional.of(new BlockPosTracker(position.pos().above()));
              }
+
 diff --git a/net/minecraft/world/entity/animal/sniffer/Sniffer.java b/net/minecraft/world/entity/animal/sniffer/Sniffer.java
-index d5394ae7ce56555ad21aeafb2d78c291c62e2988..37aaf70589aa649f17573a81708f3d55cbad4e68 100644
 --- a/net/minecraft/world/entity/animal/sniffer/Sniffer.java
 +++ b/net/minecraft/world/entity/animal/sniffer/Sniffer.java
-@@ -279,8 +279,18 @@ public class Sniffer extends Animal {
+@@ -279,8 +279,18 @@
  
      private boolean canDig(final BlockPos position) {
          return this.level().getBlockState(position).is(BlockTags.SNIFFER_DIGGABLE_BLOCK)
@@ -297,3 +296,4 @@ index d5394ae7ce56555ad21aeafb2d78c291c62e2988..37aaf70589aa649f17573a81708f3d55
      }
  
      private void dropSeed() {
+

@@ -70,6 +70,7 @@ index ac095f59d9f17d8239d6493d1c1e3942139b039f..04a393ee642fae6a1ac124a4f47c33e4
          }
      }
  
+
 diff --git a/net/minecraft/server/network/ServerLoginPacketListenerImpl.java b/net/minecraft/server/network/ServerLoginPacketListenerImpl.java
 index 966c8ebd7f9a08bb7b82b84dcfe2ca313ce39ade..85e0e88e3ab89de9de2eba31142bec52295b4e7f 100644
 --- a/net/minecraft/server/network/ServerLoginPacketListenerImpl.java
@@ -93,3 +94,4 @@ index 966c8ebd7f9a08bb7b82b84dcfe2ca313ce39ade..85e0e88e3ab89de9de2eba31142bec52
                      }
                  );
                  // Paper end - Keep compression packet write and setup in the same Netty task
+

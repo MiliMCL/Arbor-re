@@ -26,3 +26,4 @@ index b9f788693b0c4be48e8a923a3dec50555d135e7e..dc9407eb3529825e8b01168f47509051
  
                      thread.setDaemon(true);
                      thread.setUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
+

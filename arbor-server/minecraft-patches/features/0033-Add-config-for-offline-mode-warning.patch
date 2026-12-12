@@ -17,3 +17,4 @@ index 6942a904afe719693284606ebc608c4db293ee91..7d35c840471c333a3b10c4dc79fbb3fa
              LOGGER.warn("**** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!");
              LOGGER.warn("The server will make no attempt to authenticate usernames. Beware.");
              // Spigot start
+

@@ -25,3 +25,4 @@ index a2024b5dda030a7724c13b2446224903ae837339..71f34a40b136f7f08a4820056c00692b
 +    boolean isLobotomized();
 +    // Purpur end
  }
+

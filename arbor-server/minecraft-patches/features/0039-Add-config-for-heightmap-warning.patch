@@ -5,12 +5,11 @@ Subject: [PATCH] Add config for heightmap warning
 
 
 diff --git a/net/minecraft/world/level/levelgen/Heightmap.java b/net/minecraft/world/level/levelgen/Heightmap.java
-index dffa0d4859ecd7e21a9345f946083c56205145a3..c2a39973eb89ce1341fe489d7bf7b5c91d70fe20 100644
 --- a/net/minecraft/world/level/levelgen/Heightmap.java
 +++ b/net/minecraft/world/level/levelgen/Heightmap.java
-@@ -128,7 +128,9 @@ public class Heightmap {
-         if (rawData.length == data.length) {
-             System.arraycopy(data, 0, rawData, 0, data.length);
+@@ -152,7 +152,9 @@
+             }
+             // Paper end - optimise heightmap access
          } else {
 -            LOGGER.warn("Ignoring heightmap data for chunk {}, size does not match; expected: {}, got: {}", chunk.getPos(), rawData.length, data.length);
 +            // Arbor - Add config for heightmap warning
@@ -19,3 +18,4 @@ index dffa0d4859ecd7e21a9345f946083c56205145a3..c2a39973eb89ce1341fe489d7bf7b5c9
              primeHeightmaps(chunk, EnumSet.of(type));
          }
      }
+

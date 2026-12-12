@@ -17,6 +17,7 @@ index aa53138b3670a8337b639472a6ab5ce46702ff76..7b27e36e491164cd9e931ea53e366c19
          entity.registerScheduler(); // Paper - optimise Folia entity scheduler
      }
  
+
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
 index e6c32da959099672a7afa43ab518094a4d799e63..eb900b84fe1bd6c4633cd446b9255ffd59a45c95 100644
 --- a/net/minecraft/world/entity/Entity.java
@@ -29,6 +30,7 @@ index e6c32da959099672a7afa43ab518094a4d799e63..eb900b84fe1bd6c4633cd446b9255ffd
          // vanilla code used to call remove _after_ copying, and some stuff is required to be after copy - so add hook here
          // for example, clearing of inventory after switching dimensions
          this.postRemoveAfterChangingDimensions();
+
 diff --git a/net/minecraft/world/entity/boss/enderdragon/EnderDragon.java b/net/minecraft/world/entity/boss/enderdragon/EnderDragon.java
 index ab921ab4b4cc860abd77744f2bd201013e136e51..2497077f3ab5770c801e2d484891666645a829df 100644
 --- a/net/minecraft/world/entity/boss/enderdragon/EnderDragon.java
@@ -46,3 +48,4 @@ index ab921ab4b4cc860abd77744f2bd201013e136e51..2497077f3ab5770c801e2d4848916666
 +    }
 +    // Arbor end
  }
+

@@ -8,10 +8,9 @@ As part of: Leaves (https://github.com/LeavesMC/Leaves/blob/f553c53e4230aa032e54
 Licensed under: GPL-3.0 (https://www.gnu.org/licenses/gpl-3.0.html)
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java b/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
-index 0754bd441290bacc27f3d1ae2d6cf5af94345745..a2ea996d82b06ea8e6e295acc2cd27880a1303cd 100644
 --- a/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
 +++ b/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
-@@ -968,7 +968,7 @@ public class CraftEventFactory {
+@@ -979,7 +979,7 @@
      public static EntityDeathEvent callEntityDeathEvent(ServerLevel level, net.minecraft.world.entity.LivingEntity victim, DamageSource damageSource, List<Entity.DefaultDrop> drops, boolean delayedDrops) { // Paper - Restore vanilla drops behavior
          CraftLivingEntity entity = (CraftLivingEntity) victim.getBukkitEntity();
          CraftDamageSource bukkitDamageSource = new CraftDamageSource(damageSource);
@@ -20,7 +19,7 @@ index 0754bd441290bacc27f3d1ae2d6cf5af94345745..a2ea996d82b06ea8e6e295acc2cd2788
          populateFields(victim, event); // Paper - make cancellable
          event.callEvent();
  
-@@ -978,6 +978,7 @@ public class CraftEventFactory {
+@@ -989,6 +989,7 @@
  
          playDeathSound(victim, event, damageSource);
          victim.expToDrop = event.getDroppedExp();
@@ -28,11 +27,12 @@ index 0754bd441290bacc27f3d1ae2d6cf5af94345745..a2ea996d82b06ea8e6e295acc2cd2788
  
          Runnable dropAll = () -> {
              dropAllItems(drops, item -> victim.spawnAtLocation(level, item));
-@@ -1021,6 +1022,7 @@ public class CraftEventFactory {
+@@ -1032,6 +1033,7 @@
          victim.newLevel = event.getNewLevel();
          victim.newTotalExp = event.getNewTotalExp();
          victim.expToDrop = event.getDroppedExp();
 +        victim.expToReward = event.getRewardExp(); // Leaves - exp fix
          victim.newExp = event.getNewExp();
  
-         dropAllItems(drops, item -> victim.drop(item, true, false));
+         dropAllItems(drops, item -> victim.drop(item, false, Prediction.PREDICTED, true, true, null));
+

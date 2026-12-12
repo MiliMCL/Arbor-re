@@ -79,6 +79,7 @@ index 72a3478a98912caae8899df37218dd2a628a6e05..efbb5603736fe353dad5012379e6e520
              final String ex = "Thread failed main thread check: " +
                  reason + ", context=" + getThreadContext() + ", world=" + WorldUtil.getWorldName(world) + ", block_pos=" + new Vec3(blockX, 0.0, blockZ);
              LOGGER.error(ex, new Throwable());
+
 diff --git a/src/main/java/org/spigotmc/AsyncCatcher.java b/src/main/java/org/spigotmc/AsyncCatcher.java
 index 7e7a0ed944961af5ab7a49bc659da2862d2e2c82..1db4c1ca8c8fdf39b58bd7770989146967833ac6 100644
 --- a/src/main/java/org/spigotmc/AsyncCatcher.java
@@ -92,3 +93,4 @@ index 7e7a0ed944961af5ab7a49bc659da2862d2e2c82..1db4c1ca8c8fdf39b58bd77709891469
              MinecraftServer.LOGGER.error("Thread {} failed main thread check: {}", Thread.currentThread().getName(), reason, new Throwable()); // Paper
              throw new IllegalStateException("Asynchronous " + reason + "!");
          }
+

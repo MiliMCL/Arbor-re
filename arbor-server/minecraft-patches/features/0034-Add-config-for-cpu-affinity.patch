@@ -17,3 +17,4 @@ index 836c334610e0060936a3936b81f0c09bf90fa9a9..416ad4ddd289a01aa7d8989f594ae84f
                  ret.setUncaughtExceptionHandler(TickRegionScheduler.this::uncaughtException);
                  return ret;
              }
+

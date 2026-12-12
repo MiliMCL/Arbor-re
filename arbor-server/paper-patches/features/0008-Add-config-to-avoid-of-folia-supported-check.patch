@@ -20,6 +20,7 @@ index 6369b13e1fcdbdb25dd9d6e4d3bffdedbee4f739..9c88f1c48c9f6a1668572a810290e565
              throw new RuntimeException("Could not load plugin '" + configuration.getDisplayName() + "' as it is not marked as supporting Folia!");
          }
          // Folia end - block plugins not marked as supported
+
 diff --git a/src/main/java/io/papermc/paper/plugin/provider/type/spigot/SpigotPluginProviderFactory.java b/src/main/java/io/papermc/paper/plugin/provider/type/spigot/SpigotPluginProviderFactory.java
 index 6ef0042a355c65262bdb89dcf151bd644653216d..0f1d5c66450cd69d9c481cd1287ba35c24309e8b 100644
 --- a/src/main/java/io/papermc/paper/plugin/provider/type/spigot/SpigotPluginProviderFactory.java
@@ -33,6 +34,7 @@ index 6ef0042a355c65262bdb89dcf151bd644653216d..0f1d5c66450cd69d9c481cd1287ba35c
              throw new RuntimeException("Could not load plugin '" + configuration.getDisplayName() + "' as it is not marked as supporting Folia!");
          }
          // Folia end - block plugins not marked as supported
+
 diff --git a/src/main/java/org/bukkit/craftbukkit/util/CraftMagicNumbers.java b/src/main/java/org/bukkit/craftbukkit/util/CraftMagicNumbers.java
 index e526b322b7380ac92fea7d630370c2d802b190fe..deb3ee2b3138c183d4231a38c5b3d92bcf0e75e6 100644
 --- a/src/main/java/org/bukkit/craftbukkit/util/CraftMagicNumbers.java
@@ -46,3 +48,4 @@ index e526b322b7380ac92fea7d630370c2d802b190fe..deb3ee2b3138c183d4231a38c5b3d92b
              throw new InvalidPluginException("Plugin " + descriptionFile.getFullName() + " is not marked as supporting regionised multithreading");
          }
          // Folia end - block plugins not marked as supported
+

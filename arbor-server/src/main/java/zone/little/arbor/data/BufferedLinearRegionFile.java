@@ -732,6 +732,15 @@ public class BufferedLinearRegionFile implements IRegionFile {
     }
 
     @Override
+    public boolean moonrise$recalculateHeader() {
+        return false;
+    }
+
+    @Override
+    public int moonrise$getRecalculateCount() {
+        return 0;
+    }
+
     public boolean recalculateHeader() {
         return false;
     }
@@ -741,6 +750,11 @@ public class BufferedLinearRegionFile implements IRegionFile {
 
     }
     // MCC end
+
+    @Override
+    public Boolean moonrise$tryRecalcHeader(final int expectedRecalcCount) {
+        return Boolean.FALSE;
+    }
 
     @Override
     public MoonriseRegionFileIO.RegionDataController.WriteData moonrise$startWrite(CompoundTag data, ChunkPos pos) {

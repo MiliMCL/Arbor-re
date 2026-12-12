@@ -55,3 +55,4 @@ index b4f9f41a56bbc40e90217c0344c070ebdd08c119..357a9982f0e4b7ac82eeb0c60e39dc7b
      //static AABB maxBB = new AABB(0, 0, 0, 0, 0, 0); // Folia - threaded regions - replaced by local variable
  
      /**
+

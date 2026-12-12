@@ -17,6 +17,7 @@ index d5506bfc84912ec50cd5391225b9b5291435d3aa..146a3022daff35dd868821ee9e4bb712
          }
  
          if (hitResult != null && this.isAlive() && hitResult.getType() != HitResult.Type.MISS) {
+
 diff --git a/net/minecraft/world/entity/projectile/arrow/AbstractArrow.java b/net/minecraft/world/entity/projectile/arrow/AbstractArrow.java
 index 88c2f0f927bd8376522eb9aed184abd6f09230f6..04c06c3ef95f865c4bdd6251522bd038c359ec66 100644
 --- a/net/minecraft/world/entity/projectile/arrow/AbstractArrow.java
@@ -56,3 +57,4 @@ index 88c2f0f927bd8376522eb9aed184abd6f09230f6..04c06c3ef95f865c4bdd6251522bd038
      }
  
      private ProjectileDeflection hitTargetsOrDeflectSelf(final Collection<EntityHitResult> entityHitResults) {
+

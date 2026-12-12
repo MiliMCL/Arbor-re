@@ -7,99 +7,19 @@ Co-authored by: violetc <58360096+s-yh-china@users.noreply.github.com>
 Some of changes from: Leaves (https://github.com/LeavesMC/Leaves/blob/6a2b9ee6b330cd18b0a8eb2a824d561fa76012bb/leaves-server/minecraft-patches/features/0043-Disable-packet-limit.patch)
 Licensed under: GPL-3.0 (https://www.gnu.org/licenses/gpl-3.0.html)
 
-diff --git a/net/minecraft/network/Connection.java b/net/minecraft/network/Connection.java
-index 55a2d0fdb2c1321069dc04ae5114d3e565ecf7f9..d5af069f6edf04a54ec1bc84e0dd4781154a4ed4 100644
---- a/net/minecraft/network/Connection.java
-+++ b/net/minecraft/network/Connection.java
-@@ -258,8 +258,8 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
-             if (this.stopReadingPackets) {
-                 return;
-             }
--            if (this.allPacketCounts != null ||
--                io.papermc.paper.configuration.GlobalConfiguration.get().packetLimiter.overrides.containsKey(packet.getClass())) {
-+            if (!zone.little.arbor.config.modules.misc.PaperPacketLimiterConfig.forceDisable && (this.allPacketCounts != null || // Arbor - Add config to force disable the packet limiter of Paper
-+                io.papermc.paper.configuration.GlobalConfiguration.get().packetLimiter.overrides.containsKey(packet.getClass()))) { // Arbor - Add config to force disable the packet limiter of Paper
-                 long time = System.nanoTime();
-                 synchronized (PACKET_LIMIT_LOCK) {
-                     if (this.allPacketCounts != null) {
-@@ -269,35 +269,35 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
-                             return;
-                         }
-                     }
-+                }
- 
--                    for (Class<?> check = packet.getClass(); check != Object.class; check = check.getSuperclass()) {
--                        io.papermc.paper.configuration.GlobalConfiguration.PacketLimiter.PacketLimit packetSpecificLimit =
--                            io.papermc.paper.configuration.GlobalConfiguration.get().packetLimiter.overrides.get(check);
--                        if (packetSpecificLimit == null || !packetSpecificLimit.isEnabled()) {
--                            continue;
--                        }
--                        io.papermc.paper.util.IntervalledCounter counter = this.packetSpecificLimits.computeIfAbsent((Class)check, (clazz) -> {
--                            return new io.papermc.paper.util.IntervalledCounter((long)(packetSpecificLimit.interval() * 1.0e9));
--                        });
--                        counter.updateAndAdd(1, time);
--                        if (counter.getRate() >= packetSpecificLimit.maxPacketRate()) {
--                            switch (packetSpecificLimit.action()) {
--                                case DROP:
--                                    return;
--                                case KICK:
--                                    String deobfedPacketName = check.getName();
--
--                                    String playerName;
--                                    if (this.packetListener instanceof net.minecraft.server.network.ServerCommonPacketListenerImpl impl) {
--                                        playerName = impl.getOwner().name();
--                                    } else {
--                                        playerName = this.getLoggableAddress(net.minecraft.server.MinecraftServer.getServer().logIPs());
--                                    }
--
--                                    Connection.LOGGER.warn("{} kicked for packet spamming: {}", playerName, deobfedPacketName.substring(deobfedPacketName.lastIndexOf(".") + 1));
--                                    this.killForPacketSpam();
--                                    return;
--                            }
-+                for (Class<?> check = packet.getClass(); check != Object.class; check = check.getSuperclass()) {
-+                    io.papermc.paper.configuration.GlobalConfiguration.PacketLimiter.PacketLimit packetSpecificLimit =
-+                        io.papermc.paper.configuration.GlobalConfiguration.get().packetLimiter.overrides.get(check);
-+                    if (packetSpecificLimit == null || !packetSpecificLimit.isEnabled()) {
-+                        continue;
-+                    }
-+                    io.papermc.paper.util.IntervalledCounter counter = this.packetSpecificLimits.computeIfAbsent((Class)check, (clazz) -> {
-+                        return new io.papermc.paper.util.IntervalledCounter((long)(packetSpecificLimit.interval() * 1.0e9));
-+                    });
-+                    counter.updateAndAdd(1, time);
-+                    if (counter.getRate() >= packetSpecificLimit.maxPacketRate()) {
-+                        switch (packetSpecificLimit.action()) {
-+                            case DROP:
-+                                return;
-+                            case KICK:
-+                                String deobfedPacketName = check.getName();
-+
-+                                String playerName;
-+                                if (this.packetListener instanceof net.minecraft.server.network.ServerCommonPacketListenerImpl impl) {
-+                                    playerName = impl.getOwner().name();
-+                                } else {
-+                                    playerName = this.getLoggableAddress(net.minecraft.server.MinecraftServer.getServer().logIPs());
-+                                }
-+
-+                                Connection.LOGGER.warn("{} kicked for packet spamming: {}", playerName, deobfedPacketName.substring(deobfedPacketName.lastIndexOf(".") + 1));
-+                                this.killForPacketSpam();
-+                                return;
-                         }
-                     }
-                 }
 diff --git a/net/minecraft/server/network/ServerGamePacketListenerImpl.java b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-index 2714ff266b168c22fe3dd034f97e44440558f8be..9cdf34cbfe637a2bba61058a4460b59542bd9c9b 100644
 --- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-@@ -892,7 +892,7 @@ public class ServerGamePacketListenerImpl
+@@ -911,7 +911,7 @@
+     @Override
      public void handleCustomCommandSuggestions(final ServerboundCommandSuggestionPacket packet) {
-         // PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level()); // Paper - AsyncTabCompleteEvent; run this async
-         // CraftBukkit start
--        if (!this.tabSpamThrottler.isIncrementAndUnderThreshold() && !this.server.getPlayerList().isOp(this.player.nameAndId()) && !this.server.isSingleplayerOwner(this.player.nameAndId())) { // Paper - configurable tab spam limits
-+        if (!zone.little.arbor.config.modules.misc.PaperPacketLimiterConfig.forceDisable && !this.tabSpamThrottler.isIncrementAndUnderThreshold() && !this.server.getPlayerList().isOp(this.player.nameAndId()) && !this.server.isSingleplayerOwner(this.player.nameAndId())) { // Paper - configurable tab spam limits // Leaves - can disable
-             this.disconnectAsync(Component.translatable("disconnect.spam"), org.bukkit.event.player.PlayerKickEvent.Cause.SPAM); // Paper - Kick event cause // Paper - add proper async disconnect
+         // Paper start - throttle tab completions
+-        if (!this.tabSpamThrottler.isIncrementAndUnderThreshold() && !this.server.getPlayerList().isOp(this.player.nameAndId()) && !this.server.isSingleplayerOwner(this.player.nameAndId())) {
++        if (!zone.little.arbor.config.modules.misc.PaperPacketLimiterConfig.forceDisable && !this.tabSpamThrottler.isIncrementAndUnderThreshold() && !this.server.getPlayerList().isOp(this.player.nameAndId()) && !this.server.isSingleplayerOwner(this.player.nameAndId())) {
+             this.disconnectAsync(Component.translatable("disconnect.spam"), org.bukkit.event.player.PlayerKickEvent.Cause.SPAM);
              return;
          }
-@@ -2129,6 +2129,7 @@ public class ServerGamePacketListenerImpl
+@@ -2190,6 +2190,7 @@
      private long lastLimitedPacket = -1;
  
      private boolean checkLimit(long timestamp) {
@@ -107,7 +27,7 @@ index 2714ff266b168c22fe3dd034f97e44440558f8be..9cdf34cbfe637a2bba61058a4460b595
          if (!io.papermc.paper.configuration.GlobalConfiguration.get().spamLimiter.incomingPacketThreshold.enabled()) {
              return true;
          }
-@@ -2689,6 +2690,7 @@ public class ServerGamePacketListenerImpl
+@@ -2750,6 +2751,7 @@
  
      // Spigot start - spam exclusions
      private void detectRateSpam(final TickThrottler throttler, final String message) {
@@ -115,7 +35,7 @@ index 2714ff266b168c22fe3dd034f97e44440558f8be..9cdf34cbfe637a2bba61058a4460b595
          if (org.spigotmc.SpigotConfig.enableSpamExclusions) {
              for (String exclude : org.spigotmc.SpigotConfig.spamExclusions) {
                  if (exclude != null && message.startsWith(exclude)) {
-@@ -3487,7 +3489,7 @@ public class ServerGamePacketListenerImpl
+@@ -3549,7 +3551,7 @@
      @Override
      public void handlePlaceRecipe(final ServerboundPlaceRecipePacket packet) {
          // Paper start - auto recipe limit
@@ -124,3 +44,4 @@ index 2714ff266b168c22fe3dd034f97e44440558f8be..9cdf34cbfe637a2bba61058a4460b595
              if (!this.recipeSpamPackets.isIncrementAndUnderThreshold()) {
                  this.disconnectAsync(net.minecraft.network.chat.Component.translatable("disconnect.spam"), org.bukkit.event.player.PlayerKickEvent.Cause.SPAM); // Paper - kick event cause // Paper - add proper async disconnect
                  return;
+

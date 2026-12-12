@@ -9,19 +9,9 @@ Subject: [PATCH] Release region cache references on close and log oversized
  1 file changed, 6 insertions(+), 1 deletion(-)
 
 diff --git a/net/minecraft/world/level/chunk/storage/RegionFileStorage.java b/net/minecraft/world/level/chunk/storage/RegionFileStorage.java
-index b337844..4542e8f 100644
 --- a/net/minecraft/world/level/chunk/storage/RegionFileStorage.java
 +++ b/net/minecraft/world/level/chunk/storage/RegionFileStorage.java
-@@ -351,7 +351,7 @@ public class RegionFileStorage implements AutoCloseable, ca.spottedleaf.moonrise
- 
-                 return chunk;
-             } catch (Throwable t) {
--                t.printStackTrace();
-+                LOGGER.error("Failed to read oversized chunk at " + chunkCoordinate + " from " + regionfile.getPath(), t); // Arbor - log instead of printStackTrace for long-running servers
-                 throw t;
-             }
-         }
-@@ -462,6 +462,11 @@ public class RegionFileStorage implements AutoCloseable, ca.spottedleaf.moonrise
+@@ -399,6 +399,11 @@
                  }
              }
              exceptionCollector.throwIfPresent();
@@ -33,6 +23,4 @@ index b337844..4542e8f 100644
          }
          // Paper end - rewrite chunk system
      }
--- 
-2.56.1.windows.1
 

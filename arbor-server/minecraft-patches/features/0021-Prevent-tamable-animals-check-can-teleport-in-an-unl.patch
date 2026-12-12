@@ -22,3 +22,4 @@ index 95ba821a895c7ea8fffcbf1df2e7b3c174463d9e..77fb74e4673ca3d101ed1c35042b811c
          if (!this.canFlyToOwner() && blockStateBelow.getBlock() instanceof LeavesBlock) {
              return false;
          }
+

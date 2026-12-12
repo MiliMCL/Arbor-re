@@ -80,3 +80,4 @@ index ceaf63c76272b2a11b92f877b9828e93ec79d47f..cbb55b74b6b43fc81ff434f10e1ebfed
      public static GameProfile asAuthlibCopy(PlayerProfile profile) {
          CraftPlayerProfile craft = ((CraftPlayerProfile) profile);
          return craft.getGameProfile();
+

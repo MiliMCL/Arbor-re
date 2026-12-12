@@ -8,21 +8,27 @@ diff --git a/src/main/java/org/bukkit/Chunk.java b/src/main/java/org/bukkit/Chun
 index d873b78f6935a23ff8f6092b80968267b182cc0f..b4323370859dd4d9e86614484cdb9d2e35c45b40 100644
 --- a/src/main/java/org/bukkit/Chunk.java
 +++ b/src/main/java/org/bukkit/Chunk.java
-@@ -392,4 +392,6 @@ public interface Chunk extends PersistentDataHolder {
-          */
-         UNLOADED;
-     }
+@@ -391,5 +391,7 @@ public interface Chunk extends PersistentDataHolder {
+         * This chunk is not loaded.
+         */
+        UNLOADED;
+    }
 +
 +    long getChunkHotAvg(); // KioCG
  }
+
 diff --git a/src/main/java/org/bukkit/entity/Player.java b/src/main/java/org/bukkit/entity/Player.java
 index 65e83e171ab4c514662b9344e08f7065fa9efaa1..274af6397b5f7c0b6787e2669de80e54858950a2 100644
 --- a/src/main/java/org/bukkit/entity/Player.java
 +++ b/src/main/java/org/bukkit/entity/Player.java
-@@ -4050,4 +4050,6 @@ public interface Player extends HumanEntity, Conversable, OfflinePlayer, PluginM
-      * clearing any fixed pose in the process.
-      */
-     void unsetFixedPose();
+@@ -4092,7 +4092,9 @@ public interface Player extends HumanEntity, Conversable, OfflinePlayer, PluginM
+    /**
+     * Gets the post-effects that can be applied to this player.
+     *
+     * @return the post-effects
+     */
+    PlayerPostEffects postEffects();
 +
 +    long getNearbyChunkHot(); // KioCG
  }
+

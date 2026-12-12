@@ -9,14 +9,12 @@ Origin patch link: https://github.com/LeavesMC/Leaves/blob/master/leaves-server/
 Origin license: https://github.com/LeavesMC/Leaves/blob/master/LICENSE.md
 
 diff --git a/net/minecraft/world/level/block/entity/HopperBlockEntity.java b/net/minecraft/world/level/block/entity/HopperBlockEntity.java
-index b87ddefa7da4d63a908c6d45beaa0ab1b7a4b567..49d204309c9171bb9ded5a8f0bb2fbc44dd9cff1 100644
 --- a/net/minecraft/world/level/block/entity/HopperBlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/HopperBlockEntity.java
-@@ -322,36 +322,55 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
+@@ -324,35 +324,55 @@
          ItemStack movedItem = origItemStack;
          final int originalItemCount = origItemStack.getCount();
          final int movedItemCount = Math.min(level.spigotConfig.hopperAmount, originalItemCount);
--        container.setChanged(); // original logic always marks source inv as changed even if no move happens.
 -        movedItem.setCount(movedItemCount);
 -
 -        if (!worldData.skipPullModeEventFire) { // Folia - region threading
@@ -79,9 +77,9 @@ index b87ddefa7da4d63a908c6d45beaa0ab1b7a4b567..49d204309c9171bb9ded5a8f0bb2fbc4
 +                    origItemStack.setCount(originalItemCount - movedItemCount + remainingItemCount);
 +                }
 +
-+                IGNORE_TILE_UPDATES.set(true);
++                IGNORE_TILE_UPDATES.set(true); // Folia - region threading
 +                container.setItem(i, origItemStack);
-+                IGNORE_TILE_UPDATES.set(false);
++                IGNORE_TILE_UPDATES.set(false); // Folia - region threading
 +                container.setChanged();
 +                return true;
 +            }
@@ -90,5 +88,6 @@ index b87ddefa7da4d63a908c6d45beaa0ab1b7a4b567..49d204309c9171bb9ded5a8f0bb2fbc4
 -        origItemStack.setCount(originalItemCount);
 +        // Leaves end - fix vanilla hopper
  
-         if (level.paperConfig().hopper.cooldownWhenFull) {
-             applyCooldown(hopper);
+         Container updatedContainer = container;
+         if (container instanceof net.minecraft.world.CompoundContainer compoundContainer) {
+

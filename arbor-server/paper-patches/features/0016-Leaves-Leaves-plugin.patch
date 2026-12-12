@@ -67,6 +67,7 @@ index 9c49bb7fb8c3ca4b62e73dcfca2669971defb181..b5fc7668d03cf314a8421e72e782da0c
  
          for (final Component component : formatProviders(spigotPlugins)) {
              sender.sendMessage(component);
+
 diff --git a/src/main/java/io/papermc/paper/plugin/PluginInitializerManager.java b/src/main/java/io/papermc/paper/plugin/PluginInitializerManager.java
 index 5741a60faba70da485053599c9370f0e27e868f4..f3b7e21e4289812482cfbfa0bda6d9b75d7fa115 100644
 --- a/src/main/java/io/papermc/paper/plugin/PluginInitializerManager.java
@@ -103,6 +104,7 @@ index 5741a60faba70da485053599c9370f0e27e868f4..f3b7e21e4289812482cfbfa0bda6d9b7
          if (!paperPluginNames.isEmpty()) {
              if (LOGGER.isDebugEnabled()) {
                  LOGGER.info("Paper plugins ({}):\n - {}", paperPluginNames.size(), String.join("\n - ", paperPluginNames));
+
 diff --git a/src/main/java/io/papermc/paper/plugin/provider/configuration/LegacyPaperMeta.java b/src/main/java/io/papermc/paper/plugin/provider/configuration/LegacyPaperMeta.java
 index 8cd649c977172f6b757d68565fcbb9eb8ae100a3..c18a94af99c827d73c31279e324e15ec8217a31d 100644
 --- a/src/main/java/io/papermc/paper/plugin/provider/configuration/LegacyPaperMeta.java
@@ -129,6 +131,7 @@ index 8cd649c977172f6b757d68565fcbb9eb8ae100a3..c18a94af99c827d73c31279e324e15ec
      private static ConfigurationTransformation notVersioned() {
          return ConfigurationTransformation.builder()
              .addAction(NodePath.path(), (path, value) -> {
+
 diff --git a/src/main/java/io/papermc/paper/plugin/provider/configuration/PaperPluginMeta.java b/src/main/java/io/papermc/paper/plugin/provider/configuration/PaperPluginMeta.java
 index fb7c6621e2805f4339c255f6c2e02c55ff4c502e..1832ee98b56b13a2e8dc6881589e1288f3774095 100644
 --- a/src/main/java/io/papermc/paper/plugin/provider/configuration/PaperPluginMeta.java
@@ -142,6 +145,7 @@ index fb7c6621e2805f4339c255f6c2e02c55ff4c502e..1832ee98b56b13a2e8dc6881589e1288
      private List<String> contributors = List.of();
      private String website;
      private String prefix;
+
 diff --git a/src/main/java/io/papermc/paper/plugin/provider/type/PluginFileType.java b/src/main/java/io/papermc/paper/plugin/provider/type/PluginFileType.java
 index e5a5fcaccfe85298f6fe4b47ba97aa633a8cb855..62c70d1fb20c3dbfad13a4027669d295ac9a39a8 100644
 --- a/src/main/java/io/papermc/paper/plugin/provider/type/PluginFileType.java
@@ -177,6 +181,7 @@ index e5a5fcaccfe85298f6fe4b47ba97aa633a8cb855..62c70d1fb20c3dbfad13a4027669d295
  
      private final String config;
      private final PluginTypeFactory<T, C> factory;
+
 diff --git a/src/main/java/io/papermc/paper/plugin/provider/type/paper/PaperPluginParent.java b/src/main/java/io/papermc/paper/plugin/provider/type/paper/PaperPluginParent.java
 index 55a6898e95704cddafda1ca5dc0951c7102fe10b..283f046c6f34c83f01e1ca1d80cbd7cc35a2b7d2 100644
 --- a/src/main/java/io/papermc/paper/plugin/provider/type/paper/PaperPluginParent.java
@@ -222,6 +227,7 @@ index 55a6898e95704cddafda1ca5dc0951c7102fe10b..283f046c6f34c83f01e1ca1d80cbd7cc
      public PaperServerPluginProvider createPluginProvider(PaperBootstrapProvider provider) {
          return new PaperServerPluginProvider(provider);
      }
+
 diff --git a/src/main/java/io/papermc/paper/plugin/storage/SimpleProviderStorage.java b/src/main/java/io/papermc/paper/plugin/storage/SimpleProviderStorage.java
 index 26422904751647a061397ce978bba752149003cd..884ed63dab16acca83fe8f421762f2561400b1fb 100644
 --- a/src/main/java/io/papermc/paper/plugin/storage/SimpleProviderStorage.java
@@ -243,6 +249,7 @@ index 26422904751647a061397ce978bba752149003cd..884ed63dab16acca83fe8f421762f256
          this.providers.add(provider);
      }
  
+
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftServer.java b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
 index 6f25797bf2651edd6811b4c6b5f39d33b71c6fab..225fa663ad831b7709ecb72cfd7a7ea5e52a6c32 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftServer.java
@@ -261,3 +268,4 @@ index 6f25797bf2651edd6811b4c6b5f39d33b71c6fab..225fa663ad831b7709ecb72cfd7a7ea5
      // Folia start - region TPS API
      /**
       * Gets the TPS from the region which owns the specified location, or {@code null} if no region owns
+

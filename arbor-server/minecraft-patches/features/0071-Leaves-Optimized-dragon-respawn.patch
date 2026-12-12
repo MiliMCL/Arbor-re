@@ -93,3 +93,4 @@ index 824ef3f458505569fe5b8efb2055ecea7ba6cc56..469ef5e1a5abddc2e3c755e6b04283f6
          if (this.dragonKilled && this.respawnStage == null) {
              for (BlockPattern.BlockPatternMatch portal = this.findExitPortal(); portal != null; portal = this.findExitPortal()) {
                  for (int x = 0; x < this.exitPortalPattern.getWidth(); x++) {
+

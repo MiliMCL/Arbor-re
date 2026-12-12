@@ -31,6 +31,7 @@ index 08745a35b1ce8cc56d970472088de3cd17b9e43a..581f28dc289b52c0aff847ef03a9aa2f
  
                  metrics.addCustomChart(new Metrics.DrilldownPie("java_version", () -> {
                      Map<String, Map<String, Integer>> map = new HashMap<>();
+
 diff --git a/src/main/java/com/destroystokyo/paper/PaperVersionFetcher.java b/src/main/java/com/destroystokyo/paper/PaperVersionFetcher.java
 index 30815c8970b1f1c88a3c7bb5fd36efd915f1687d..36b3ba4ad6aa5b7101d1a6987a02271724cc8345 100644
 --- a/src/main/java/com/destroystokyo/paper/PaperVersionFetcher.java
@@ -64,6 +65,7 @@ index 30815c8970b1f1c88a3c7bb5fd36efd915f1687d..36b3ba4ad6aa5b7101d1a6987a022717
              distance = fetchDistanceFromSiteApi(buildNumber.getAsInt());
          } else {
              final Optional<String> gitBranch = PaperVersionFetcher.BUILD_INFO.gitBranch();
+
 diff --git a/src/main/java/io/papermc/paper/ServerBuildInfoImpl.java b/src/main/java/io/papermc/paper/ServerBuildInfoImpl.java
 index 10a0be7a4db1a51579d113d279af7a9effe7f438..4bdb532220a8806d5c925db5a78be5a1ada65082 100644
 --- a/src/main/java/io/papermc/paper/ServerBuildInfoImpl.java
@@ -97,6 +99,7 @@ index 10a0be7a4db1a51579d113d279af7a9effe7f438..4bdb532220a8806d5c925db5a78be5a1
      }
  
      @Override
+
 diff --git a/src/main/java/org/spigotmc/WatchdogThread.java b/src/main/java/org/spigotmc/WatchdogThread.java
 index 5607f4cc8ca2f620461eb5e97d01d9db0d6b2303..69e2aaddd18a2dadde663b2ac735aa5edc2bccd7 100644
 --- a/src/main/java/org/spigotmc/WatchdogThread.java
@@ -114,3 +117,4 @@ index 5607f4cc8ca2f620461eb5e97d01d9db0d6b2303..69e2aaddd18a2dadde663b2ac735aa5e
  
                      if (net.minecraft.world.level.Level.lastPhysicsProblem != null) {
                          logger.log(Level.SEVERE, "------------------------------");
+

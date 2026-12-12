@@ -30,6 +30,7 @@ index 6bfaa1f05e55dd6d9a508edaec0c3485d8f0b0fa..eb37d5a37c7538eed20683ec92342680
              world.serverLevelData.setGameTime(world.serverLevelData.getGameTime() + tickCount);
          }
      }
+
 diff --git a/io/papermc/paper/threadedregions/TickRegionScheduler.java b/io/papermc/paper/threadedregions/TickRegionScheduler.java
 index 416ad4ddd289a01aa7d8989f594ae84fe5ccf5cf..83877d3d58823f6724d84f897904a4110afe9a76 100644
 --- a/io/papermc/paper/threadedregions/TickRegionScheduler.java
@@ -46,6 +47,7 @@ index 416ad4ddd289a01aa7d8989f594ae84fe5ccf5cf..83877d3d58823f6724d84f897904a411
              } catch (final Throwable thr) {
                  this.scheduler.regionFailed(this, false, thr);
                  // regionFailed will schedule a shutdown, so we should avoid letting this region tick further
+
 diff --git a/net/minecraft/commands/Commands.java b/net/minecraft/commands/Commands.java
 index 6b7af64979f8e367ea44c1e32144029def8ed279..6d081f6f26624f39a90799387e642e932f7f696a 100644
 --- a/net/minecraft/commands/Commands.java
@@ -63,6 +65,7 @@ index 6b7af64979f8e367ea44c1e32144029def8ed279..6d081f6f26624f39a90799387e642e93
          TimeCommand.register(this.dispatcher, context);
          TitleCommand.register(this.dispatcher, context);
          //TriggerCommand.register(this.dispatcher); // Folia - region threading - TODO later
+
 diff --git a/net/minecraft/server/commands/TickCommand.java b/net/minecraft/server/commands/TickCommand.java
 index e8d6a67143f3f0b4813e51bb273498bc404899b9..64b685b219b930a1bb7f85db9947f4d1ca9df093 100644
 --- a/net/minecraft/server/commands/TickCommand.java
@@ -102,3 +105,4 @@ index e8d6a67143f3f0b4813e51bb273498bc404899b9..64b685b219b930a1bb7f85db9947f4d1
                  .then(Commands.literal("unfreeze").executes(c -> setFreeze(c.getSource(), false)))
                  .then(Commands.literal("freeze").executes(c -> setFreeze(c.getSource(), true)))
          );
+

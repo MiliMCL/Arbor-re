@@ -19,6 +19,7 @@ index 9c56b5f360ec1eff7e8bc3e1f876929acb687de4..ac91973cf6a2512a3d831eb5479ec8a7
  
      // block ticking
      private final ObjectLinkedOpenHashSet<BlockEventData> blockEvents = new ObjectLinkedOpenHashSet<>();
+
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
 index 7ee9a0142ffe41d75f33076407031a5eb428cec1..aea24cef04d461e580bb24941bcbb2ae7c9b632b 100644
 --- a/net/minecraft/server/level/ServerLevel.java
@@ -53,3 +54,4 @@ index 7ee9a0142ffe41d75f33076407031a5eb428cec1..aea24cef04d461e580bb24941bcbb2ae
              } finally { foliaProfiler.stopTimer(ca.spottedleaf.leafprofiler.LProfilerRegistry.ENTITY_TICK); } // Folia - profiler
              if (this.paperConfig().unsupportedSettings.ticking.blockEntities) { // Paper - option to disable ticking
              profiler.popPush("blockEntities");
+

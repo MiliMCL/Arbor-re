@@ -8,10 +8,9 @@ As part of: Leaf (https://github.com/Winds-Studio/Leaf/blob/7f3e240bbe0970683c40
 Licensed under: GPL-3.0 (https://github.com/Winds-Studio/Leaf/blob/7f3e240bbe0970683c40279a7a65f0fde47503b6/licenses/GPL-3.0.txt)
 
 diff --git a/net/minecraft/server/commands/SeedCommand.java b/net/minecraft/server/commands/SeedCommand.java
-index 86ee3b3ae028597576b9549bc4954dfcbaa6732c..72d41c9e84522db22a312f1aa013ef38c09f9fcb 100644
 --- a/net/minecraft/server/commands/SeedCommand.java
 +++ b/net/minecraft/server/commands/SeedCommand.java
-@@ -13,6 +13,15 @@ public class SeedCommand {
+@@ -13,6 +13,15 @@
                  long seed = c.getSource().getLevel().getSeed();
                  Component seedText = ComponentUtils.copyOnClickText(String.valueOf(seed));
                  c.getSource().sendSuccess(() -> Component.translatable("commands.seed.success", seedText), false);
@@ -27,11 +26,11 @@ index 86ee3b3ae028597576b9549bc4954dfcbaa6732c..72d41c9e84522db22a312f1aa013ef38
                  return (int)seed;
              })
          );
+
 diff --git a/net/minecraft/server/dedicated/DedicatedServerProperties.java b/net/minecraft/server/dedicated/DedicatedServerProperties.java
-index 639a5400499266f83cf8b7c1251483cd8fb699a4..f3e89f35c06b80f5b49c146b1e49475db4a740e8 100644
 --- a/net/minecraft/server/dedicated/DedicatedServerProperties.java
 +++ b/net/minecraft/server/dedicated/DedicatedServerProperties.java
-@@ -139,7 +139,17 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
+@@ -139,7 +139,17 @@
          String levelSeed = this.get("level-seed", "");
          boolean generateStructures = this.get("generate-structures", true);
          long seed = WorldOptions.parseSeed(levelSeed).orElse(WorldOptions.randomSeed());
@@ -50,11 +49,11 @@ index 639a5400499266f83cf8b7c1251483cd8fb699a4..f3e89f35c06b80f5b49c146b1e49475d
          this.worldDimensionData = new DedicatedServerProperties.WorldDimensionData(
              this.get("generator-settings", s -> GsonHelper.parse(!s.isEmpty() ? s : "{}"), new JsonObject()),
              this.get("level-type", v -> v.toLowerCase(Locale.ROOT), WorldPresets.NORMAL.identifier().toString())
+
 diff --git a/net/minecraft/server/level/ServerChunkCache.java b/net/minecraft/server/level/ServerChunkCache.java
-index 7927769cf9bccb892745f4d1390eb83b2861d1bb..414c21345879f589fb61130180d0ca606e37a454 100644
 --- a/net/minecraft/server/level/ServerChunkCache.java
 +++ b/net/minecraft/server/level/ServerChunkCache.java
-@@ -671,6 +671,7 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
+@@ -681,6 +681,7 @@
      }
  
      public ChunkGenerator getGenerator() {
@@ -62,11 +61,11 @@ index 7927769cf9bccb892745f4d1390eb83b2861d1bb..414c21345879f589fb61130180d0ca60
          return this.chunkMap.generator();
      }
  
+
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index 802bb488802e2c19d4a4ae178da0f01605ee9110..73e09f165c97c0776df8dcf338d8787469d1603e 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -639,6 +639,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -635,6 +635,7 @@
              generator = new org.bukkit.craftbukkit.generator.CustomChunkGenerator(this, generator, gen);
          }
          // CraftBukkit end
@@ -74,11 +73,21 @@ index 802bb488802e2c19d4a4ae178da0f01605ee9110..73e09f165c97c0776df8dcf338d87874
          boolean syncWrites = server.forceSynchronousWrites();
          DataFixer fixerUpper = server.getFixerUpper();
          // Paper - rewrite chunk system
+@@ -685,8 +686,7 @@
+ 
+         this.sleepStatus = new SleepStatus();
+         this.gameEventDispatcher = new GameEventDispatcher(this);
+-        //this.waypointManager = new ServerWaypointManager(this); // Paper - optimize ServerWaypointManager with locator bar disabled // Arbor - Restore waypoints
+-        this.waypointManager = new zone.little.arbor.utils.FoliaServerWaypointManager(this); // Arbor - Restore waypoints
++        this.waypointManager = new ServerWaypointManager(this); // Paper - optimize ServerWaypointManager with locator bar disabled
+         this.environmentAttributes = EnvironmentAttributeSystem.builder().addDefaultLayers(this).build();
+         this.uncachedBiomeResolver = this.getChunkSource().getGenerator().getBiomeSource().createUncachedResolver(this.getChunkSource().randomState());
+         //this.updateSkyBrightness(); // Folia - region threading - delay until first tick
+
 diff --git a/net/minecraft/world/entity/monster/cubemob/Slime.java b/net/minecraft/world/entity/monster/cubemob/Slime.java
-index 984ec15bdebcb541cd6ee9014a654ea58988f6f1..b01541d31a31db6234ded8d979615a36f5cd3f44 100644
 --- a/net/minecraft/world/entity/monster/cubemob/Slime.java
 +++ b/net/minecraft/world/entity/monster/cubemob/Slime.java
-@@ -94,7 +94,12 @@ public class Slime extends AbstractCubeMob implements Enemy {
+@@ -94,7 +94,12 @@
              }
  
              ChunkPos chunkPos = ChunkPos.containing(pos);
@@ -92,11 +101,11 @@ index 984ec15bdebcb541cd6ee9014a654ea58988f6f1..b01541d31a31db6234ded8d979615a36
              // Paper start - Replace rules for Height in Slime Chunks
              final double maxHeightSlimeChunk = level.getMinecraftWorld().paperConfig().entities.spawning.slimeSpawnHeight.slimeChunk.maximum;
              if (random.nextInt(10) == 0 && slimeChunk && pos.getY() < maxHeightSlimeChunk) {
+
 diff --git a/net/minecraft/world/level/chunk/ChunkAccess.java b/net/minecraft/world/level/chunk/ChunkAccess.java
-index 28f703204afd834cd50335346ef065670d6b37ad..f6cecf0ec1ebf9dd7028877dcadf191d1a2d954c 100644
 --- a/net/minecraft/world/level/chunk/ChunkAccess.java
 +++ b/net/minecraft/world/level/chunk/ChunkAccess.java
-@@ -83,6 +83,10 @@ public abstract class ChunkAccess implements LightChunk, StructureAccess, BiomeM
+@@ -81,6 +81,10 @@
      private static final org.bukkit.craftbukkit.persistence.CraftPersistentDataTypeRegistry DATA_TYPE_REGISTRY = new org.bukkit.craftbukkit.persistence.CraftPersistentDataTypeRegistry();
      public org.bukkit.craftbukkit.persistence.DirtyCraftPersistentDataContainer persistentDataContainer = new org.bukkit.craftbukkit.persistence.DirtyCraftPersistentDataContainer(ChunkAccess.DATA_TYPE_REGISTRY);
      // CraftBukkit end
@@ -107,7 +116,7 @@ index 28f703204afd834cd50335346ef065670d6b37ad..f6cecf0ec1ebf9dd7028877dcadf191d
  
      // Paper start - rewrite chunk system
      private volatile ca.spottedleaf.moonrise.patches.starlight.light.SWMRNibbleArray[] blockNibbles;
-@@ -186,6 +190,17 @@ public abstract class ChunkAccess implements LightChunk, StructureAccess, BiomeM
+@@ -200,6 +204,17 @@
          return GameEventListenerRegistry.NOOP;
      }
  
@@ -125,11 +134,11 @@ index 28f703204afd834cd50335346ef065670d6b37ad..f6cecf0ec1ebf9dd7028877dcadf191d
      public abstract BlockState getBlockState(final int x, final int y, final int z); // Paper
  
      public @Nullable BlockState setBlockState(final BlockPos pos, final BlockState state) {
+
 diff --git a/net/minecraft/world/level/chunk/ChunkGenerator.java b/net/minecraft/world/level/chunk/ChunkGenerator.java
-index b7325170369299a74be35ecc66a6446c301605b8..dd9e1476ca829a00c6d383243f8bb8c2b76924e4 100644
 --- a/net/minecraft/world/level/chunk/ChunkGenerator.java
 +++ b/net/minecraft/world/level/chunk/ChunkGenerator.java
-@@ -347,7 +347,11 @@ public abstract class ChunkGenerator {
+@@ -389,7 +389,11 @@
              Map<Integer, List<Structure>> structuresByStep = structuresRegistry.stream()
                  .collect(Collectors.groupingBy(structure -> structure.step().ordinal()));
              List<FeatureSorter.StepFeatureData> featureList = this.featuresPerStep.get();
@@ -142,7 +151,7 @@ index b7325170369299a74be35ecc66a6446c301605b8..dd9e1476ca829a00c6d383243f8bb8c2
              long decorationSeed = random.setDecorationSeed(level.getSeed(), origin.getX(), origin.getZ());
              Set<Holder<Biome>> possibleBiomes = new ObjectArraySet<>();
              ChunkPos.rangeClosed(sectionPos.chunk(), 1).forEach(chunkPos -> {
-@@ -571,8 +575,15 @@ public abstract class ChunkGenerator {
+@@ -711,8 +715,15 @@
                              } else {
                                  ArrayList<StructureSet.StructureSelectionEntry> options = new ArrayList<>(structures.size());
                                  options.addAll(structures);
@@ -160,11 +169,11 @@ index b7325170369299a74be35ecc66a6446c301605b8..dd9e1476ca829a00c6d383243f8bb8c2
                                  int total = 0;
  
                                  for (StructureSet.StructureSelectionEntry option : options) {
+
 diff --git a/net/minecraft/world/level/chunk/ChunkGeneratorStructureState.java b/net/minecraft/world/level/chunk/ChunkGeneratorStructureState.java
-index 8b4ea2b16da45bcefe743990866e43c94e121825..03f82a1ea8b78e38200d08f80da330e7716dd696 100644
 --- a/net/minecraft/world/level/chunk/ChunkGeneratorStructureState.java
 +++ b/net/minecraft/world/level/chunk/ChunkGeneratorStructureState.java
-@@ -203,7 +203,12 @@ public class ChunkGeneratorStructureState {
+@@ -182,7 +182,12 @@
          List<CompletableFuture<ChunkPos>> tasks = new ArrayList<>(count);
          int spread = placement.spread();
          HolderSet<Biome> preferredBiomes = placement.preferredBiomes();
@@ -176,9 +185,9 @@ index 8b4ea2b16da45bcefe743990866e43c94e121825..03f82a1ea8b78e38200d08f80da330e7
 +        if (!zone.little.arbor.config.modules.function.SecureSeedConfig.enabled) {
 +        // Leaf end - Matter - Secure Seed
          // Paper start - Add missing structure set seed configs
-         if (this.conf.strongholdSeed != null && structureSet.is(net.minecraft.world.level.levelgen.structure.BuiltinStructureSets.STRONGHOLDS)) {
-             random.setSeed(this.conf.strongholdSeed);
-@@ -211,6 +216,7 @@ public class ChunkGeneratorStructureState {
+         if (this.config.strongholdSeed != null && structureSet.is(net.minecraft.world.level.levelgen.structure.BuiltinStructureSets.STRONGHOLDS)) {
+             random.setSeed(this.config.strongholdSeed);
+@@ -190,6 +195,7 @@
          // Paper end - Add missing structure set seed configs
          random.setSeed(this.concentricRingsSeed);
          } // Paper - Add missing structure set seed configs
@@ -186,23 +195,23 @@ index 8b4ea2b16da45bcefe743990866e43c94e121825..03f82a1ea8b78e38200d08f80da330e7
          double angle = random.nextDouble() * Math.PI * 2.0;
          int positionInCircle = 0;
          int circle = 0;
+
 diff --git a/net/minecraft/world/level/chunk/status/ChunkStep.java b/net/minecraft/world/level/chunk/status/ChunkStep.java
-index 9208924f54d5024bc50ad4501fbff9eb2a289181..01d87d9c474a5f3e14713579e6a1d1e17d2455ae 100644
 --- a/net/minecraft/world/level/chunk/status/ChunkStep.java
 +++ b/net/minecraft/world/level/chunk/status/ChunkStep.java
-@@ -60,6 +60,7 @@ public final class ChunkStep implements ca.spottedleaf.moonrise.patches.chunk_sy
+@@ -62,6 +62,7 @@
      }
  
      public CompletableFuture<ChunkAccess> apply(final WorldGenContext context, final StaticCache2D<GenerationChunkHolder> cache, final ChunkAccess chunk) {
 +        su.plo.matter.Globals.setupGlobals(context.level()); // Leaf - Matter - Secure Seed
          if (chunk.getPersistedStatus().isBefore(this.targetStatus)) {
-             ProfiledDuration profiledDuration = JvmProfiler.INSTANCE.onChunkGenerate(chunk.getPos(), context.level().dimension(), this.targetStatus.getName());
-             return this.task.doWork(context, this, cache, chunk).thenApply(newCenterChunk -> this.completeChunkGeneration(newCenterChunk, profiledDuration));
+             String stepName = this.targetStatus.getName();
+ 
+
 diff --git a/net/minecraft/world/level/levelgen/WorldOptions.java b/net/minecraft/world/level/levelgen/WorldOptions.java
-index 4ad94af024d81b7dfe910dcee2a6ec7a9b200d56..7af9d8bc56fd41cd6d5a44d7636b7651bbbf92fb 100644
 --- a/net/minecraft/world/level/levelgen/WorldOptions.java
 +++ b/net/minecraft/world/level/levelgen/WorldOptions.java
-@@ -10,8 +10,22 @@ import net.minecraft.util.RandomSource;
+@@ -10,8 +10,22 @@
  import org.apache.commons.lang3.StringUtils;
  
  public class WorldOptions {
@@ -226,7 +235,7 @@ index 4ad94af024d81b7dfe910dcee2a6ec7a9b200d56..7af9d8bc56fd41cd6d5a44d7636b7651
                  Codec.LONG.fieldOf("seed").stable().forGetter(WorldOptions::seed),
                  ExtraCodecs.optionalAlwaysPresentFieldOf(Codec.BOOL, "generate_structures", true).stable().forGetter(WorldOptions::generateStructures),
                  ExtraCodecs.optionalAlwaysPresentFieldOf(Codec.BOOL, "bonus_chest", false).stable().forGetter(WorldOptions::generateBonusChest),
-@@ -19,8 +33,14 @@ public class WorldOptions {
+@@ -19,8 +33,14 @@
              )
              .apply(i, i.stable(WorldOptions::new))
      );
@@ -242,7 +251,7 @@ index 4ad94af024d81b7dfe910dcee2a6ec7a9b200d56..7af9d8bc56fd41cd6d5a44d7636b7651
      private final boolean generateStructures;
      private final boolean generateBonusChest;
      private final Optional<String> legacyCustomOptions;
-@@ -29,14 +49,35 @@ public class WorldOptions {
+@@ -29,14 +49,35 @@
          this(seed, generateStructures, generateBonusChest, Optional.empty());
      }
  
@@ -279,7 +288,7 @@ index 4ad94af024d81b7dfe910dcee2a6ec7a9b200d56..7af9d8bc56fd41cd6d5a44d7636b7651
      private WorldOptions(final long seed, final boolean generateStructures, final boolean generateBonusChest, final Optional<String> legacyCustomOptions) {
          this.seed = seed;
          this.generateStructures = generateStructures;
-@@ -48,6 +89,16 @@ public class WorldOptions {
+@@ -48,6 +89,16 @@
          return this.seed;
      }
  
@@ -296,7 +305,7 @@ index 4ad94af024d81b7dfe910dcee2a6ec7a9b200d56..7af9d8bc56fd41cd6d5a44d7636b7651
      public boolean generateStructures() {
          return this.generateStructures;
      }
-@@ -60,17 +111,25 @@ public class WorldOptions {
+@@ -60,17 +111,25 @@
          return this.legacyCustomOptions.isPresent();
      }
  
@@ -325,28 +334,11 @@ index 4ad94af024d81b7dfe910dcee2a6ec7a9b200d56..7af9d8bc56fd41cd6d5a44d7636b7651
  
      public static OptionalLong parseSeed(String seedString) {
          seedString = seedString.trim();
-diff --git a/net/minecraft/world/level/levelgen/feature/GeodeFeature.java b/net/minecraft/world/level/levelgen/feature/GeodeFeature.java
-index baed0479a4552676844989868ee4c37ffa344def..68caed1c02befee1e9fb8ef4ff088b54f0b06166 100644
---- a/net/minecraft/world/level/levelgen/feature/GeodeFeature.java
-+++ b/net/minecraft/world/level/levelgen/feature/GeodeFeature.java
-@@ -43,7 +43,11 @@ public class GeodeFeature extends Feature<GeodeConfiguration> {
-         int maxGenOffset = config.maxGenOffset();
-         List<Pair<BlockPos, Integer>> points = Lists.newLinkedList();
-         int numPoints = config.distributionPoints().sample(random);
--        WorldgenRandom random1 = new WorldgenRandom(new LegacyRandomSource(level.getSeed()));
-+        // Leaf start - Matter - Secure Seed
-+        WorldgenRandom random1 = zone.little.arbor.config.modules.function.SecureSeedConfig.enabled
-+                ? new su.plo.matter.WorldgenCryptoRandom(0, 0, su.plo.matter.Globals.Salt.GEODE_FEATURE, 0)
-+                : new WorldgenRandom(new LegacyRandomSource(level.getSeed()));
-+        // Leaf end - Matter - Secure Seed
-         NormalNoise noise = NormalNoise.create(random1, -4, 1.0);
-         List<BlockPos> crackPoints = Lists.newLinkedList();
-         double crackSizeAdjustment = (double)numPoints / config.outerWallDistance().maxInclusive();
+
 diff --git a/net/minecraft/world/level/levelgen/structure/Structure.java b/net/minecraft/world/level/levelgen/structure/Structure.java
-index f1e13ede1f7345089ece8d8ef391f7fd5e55c445..12167e649312dd22b45485d4907d71112a80627a 100644
 --- a/net/minecraft/world/level/levelgen/structure/Structure.java
 +++ b/net/minecraft/world/level/levelgen/structure/Structure.java
-@@ -248,6 +248,11 @@ public abstract class Structure {
+@@ -252,6 +252,11 @@
          }
  
          private static WorldgenRandom makeRandom(final long seed, final ChunkPos chunkPos) {
@@ -358,11 +350,11 @@ index f1e13ede1f7345089ece8d8ef391f7fd5e55c445..12167e649312dd22b45485d4907d7111
              WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(0L));
              random.setLargeFeatureSeed(seed, chunkPos.x(), chunkPos.z());
              return random;
+
 diff --git a/net/minecraft/world/level/levelgen/structure/placement/RandomSpreadStructurePlacement.java b/net/minecraft/world/level/levelgen/structure/placement/RandomSpreadStructurePlacement.java
-index 1310b2ca994b8f6d3d92bdc676fe44de3619cc09..2ae75b90513e052747d663da8349449ba9f7c4b7 100644
 --- a/net/minecraft/world/level/levelgen/structure/placement/RandomSpreadStructurePlacement.java
 +++ b/net/minecraft/world/level/levelgen/structure/placement/RandomSpreadStructurePlacement.java
-@@ -67,8 +67,15 @@ public class RandomSpreadStructurePlacement extends StructurePlacement {
+@@ -67,8 +67,15 @@
      public ChunkPos getPotentialStructureChunk(final long seed, final int sourceX, final int sourceZ) {
          int spacedGridX = Math.floorDiv(sourceX, this.spacing);
          int spacedGridZ = Math.floorDiv(sourceZ, this.spacing);
@@ -380,11 +372,46 @@ index 1310b2ca994b8f6d3d92bdc676fe44de3619cc09..2ae75b90513e052747d663da8349449b
          int limit = this.spacing - this.separation;
          int spreadX = this.spreadType.evaluate(random, limit);
          int spreadZ = this.spreadType.evaluate(random, limit);
-diff --git a/net/minecraft/world/level/levelgen/structure/placement/StructurePlacement.java b/net/minecraft/world/level/levelgen/structure/placement/StructurePlacement.java
-index 646df0237a5a2863f75e6c5f9dfe9ddf512c540f..f991312b63e643fdcbc5ed07dca0f9da87578c27 100644
---- a/net/minecraft/world/level/levelgen/structure/placement/StructurePlacement.java
-+++ b/net/minecraft/world/level/levelgen/structure/placement/StructurePlacement.java
-@@ -137,8 +137,16 @@ public abstract class StructurePlacement {
+
+diff --git a/net/minecraft/world/level/levelgen/structure/pools/JigsawPlacement.java b/net/minecraft/world/level/levelgen/structure/pools/JigsawPlacement.java
+--- a/net/minecraft/world/level/levelgen/structure/pools/JigsawPlacement.java
++++ b/net/minecraft/world/level/levelgen/structure/pools/JigsawPlacement.java
+@@ -65,7 +65,11 @@
+         ChunkGenerator chunkGenerator = context.chunkGenerator();
+         StructureTemplateManager structureTemplateManager = context.structureTemplateManager();
+         LevelHeightAccessor heightAccessor = context.heightAccessor();
+-        WorldgenRandom random = context.random();
++        // Leaf start - Matter - Secure Seed
++        WorldgenRandom random = zone.little.arbor.config.modules.function.SecureSeedConfig.enabled
++                ? new su.plo.matter.WorldgenCryptoRandom(context.chunkPos().x(), context.chunkPos().z(), su.plo.matter.Globals.Salt.JIGSAW_PLACEMENT, 0)
++                : context.random();
++        // Leaf end - Matter - Secure Seed
+         Registry<StructureTemplatePool> pools = registryAccess.lookupOrThrow(Registries.TEMPLATE_POOL);
+         Rotation centerRotation = Rotation.getRandom(random);
+         StructureTemplatePool centerPool = startPool.unwrapKey()
+
+diff --git a/net/minecraft/world/level/levelgen/feature/GeodeFeature.java b/net/minecraft/world/level/levelgen/feature/GeodeFeature.java
+--- a/net/minecraft/world/level/levelgen/feature/GeodeFeature.java
++++ b/net/minecraft/world/level/levelgen/feature/GeodeFeature.java
+@@ -78,7 +78,12 @@
+     public boolean place(final WorldGenLevel level, final ChunkGenerator chunkGenerator, final RandomSource random, final BlockPos origin) {
+         List<Pair<BlockPos, Integer>> points = Lists.newLinkedList();
+         int numPoints = this.distributionPoints.sample(random);
+-        Noise noise = NOISE_PARAMETERS.create(new WorldgenRandom(new LegacyRandomSource(level.getSeed())));
++        // Leaf start - Matter - Secure Seed
++        WorldgenRandom random1 = zone.little.arbor.config.modules.function.SecureSeedConfig.enabled
++                ? new su.plo.matter.WorldgenCryptoRandom(0, 0, su.plo.matter.Globals.Salt.GEODE_FEATURE, 0)
++                : new WorldgenRandom(new LegacyRandomSource(level.getSeed()));
++        // Leaf end - Matter - Secure Seed
++        Noise noise = NOISE_PARAMETERS.create(random1);
+         List<BlockPos> crackPoints = Lists.newLinkedList();
+         double crackSizeAdjustment = (double)numPoints / this.outerWallDistance.maxInclusive();
+         double innerAir = 1.0 / Math.sqrt(this.layerSettings.filling);
+
+diff --git a/net/minecraft/world/level/levelgen/structure/placement/AbstractSpreadingStructurePlacement.java b/net/minecraft/world/level/levelgen/structure/placement/AbstractSpreadingStructurePlacement.java
+--- a/net/minecraft/world/level/levelgen/structure/placement/AbstractSpreadingStructurePlacement.java
++++ b/net/minecraft/world/level/levelgen/structure/placement/AbstractSpreadingStructurePlacement.java
+@@ -127,8 +127,16 @@
      }
  
      private static boolean legacyArbitrarySaltProbabilityReducer(final long seed, final int salt, final int sourceX, final int sourceZ, final float probability, final @org.jspecify.annotations.Nullable Integer saltOverride) { // Paper - Add missing structure set seed configs
@@ -403,20 +430,4 @@ index 646df0237a5a2863f75e6c5f9dfe9ddf512c540f..f991312b63e643fdcbc5ed07dca0f9da
          return random.nextFloat() < probability;
      }
  
-diff --git a/net/minecraft/world/level/levelgen/structure/pools/JigsawPlacement.java b/net/minecraft/world/level/levelgen/structure/pools/JigsawPlacement.java
-index b92da7acae0789d955a9f71072b95ed030b879e2..6f2604e0142e24b7881469173fddf7179a0f0345 100644
---- a/net/minecraft/world/level/levelgen/structure/pools/JigsawPlacement.java
-+++ b/net/minecraft/world/level/levelgen/structure/pools/JigsawPlacement.java
-@@ -64,7 +64,11 @@ public class JigsawPlacement {
-         ChunkGenerator chunkGenerator = context.chunkGenerator();
-         StructureTemplateManager structureTemplateManager = context.structureTemplateManager();
-         LevelHeightAccessor heightAccessor = context.heightAccessor();
--        WorldgenRandom random = context.random();
-+        // Leaf start - Matter - Secure Seed
-+        WorldgenRandom random = zone.little.arbor.config.modules.function.SecureSeedConfig.enabled
-+                ? new su.plo.matter.WorldgenCryptoRandom(context.chunkPos().x(), context.chunkPos().z(), su.plo.matter.Globals.Salt.JIGSAW_PLACEMENT, 0)
-+                : context.random();
-+        // Leaf end - Matter - Secure Seed
-         Registry<StructureTemplatePool> pools = registryAccess.lookupOrThrow(Registries.TEMPLATE_POOL);
-         Rotation centerRotation = Rotation.getRandom(random);
-         StructureTemplatePool centerPool = startPool.unwrapKey()
+

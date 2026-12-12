@@ -35,6 +35,7 @@ index eb900b84fe1bd6c4633cd446b9255ffd59a45c95..43f9187023c4d5177bbacd35ee458150
          try {
          // Paper end - detailed watchdog information
          if (this.noPhysics) {
+
 diff --git a/net/minecraft/world/level/Level.java b/net/minecraft/world/level/Level.java
 index a0eb1f608a99301e0197ab1d1a6fbbb0a0be4ce0..03ff570db45e431e68952b151c579e1a9f34a2f7 100644
 --- a/net/minecraft/world/level/Level.java
@@ -65,3 +66,4 @@ index a0eb1f608a99301e0197ab1d1a6fbbb0a0be4ce0..03ff570db45e431e68952b151c579e1a
          } catch (Throwable t) {
              // Paper start - Prevent block entity and entity crashes
              final String msg = String.format("Entity threw exception at %s:%s,%s,%s", io.papermc.paper.util.MCUtil.getLevelName(entity.level()), entity.getX(), entity.getY(), entity.getZ());
+

@@ -6,35 +6,36 @@ Subject: [PATCH] Add config to modify tripwire behavior
 Co-authored-by: Helvetica Volubi <88063803+suisuroru@users.noreply.github.com>
 
 diff --git a/net/minecraft/world/level/block/TripWireHookBlock.java b/net/minecraft/world/level/block/TripWireHookBlock.java
-index 8bcc8b6f83ab4d5a472741185511b5d84f4974be..a83acb07c40c0e50a987c683c99fc8da5e6945da 100644
 --- a/net/minecraft/world/level/block/TripWireHookBlock.java
 +++ b/net/minecraft/world/level/block/TripWireHookBlock.java
-@@ -201,10 +201,17 @@ public class TripWireHookBlock extends Block {
+@@ -194,10 +194,17 @@
                      BlockPos testPos = pos.relative(direction, i);
                      BlockState wireData = wireStates[i];
                      if (wireData != null) {
 -                        BlockState testPosState = level.getBlockState(testPos);
 -                        if (testPosState.is(Blocks.TRIPWIRE) || testPosState.is(Blocks.TRIPWIRE_HOOK)) {
--                            if (!io.papermc.paper.configuration.GlobalConfiguration.get().blockUpdates.disableTripwireUpdates || !testPosState.is(Blocks.TRIPWIRE)) level.setBlock(testPos, wireData.trySetValue(ATTACHED, attached), Block.UPDATE_ALL); // Paper - prevent tripwire from updating
+-                            if (!io.papermc.paper.configuration.GlobalConfiguration.get().blockUpdates.disableTripwireUpdates || !testPosState.is(Blocks.TRIPWIRE)) level.setBlockAndUpdate(testPos, wireData.trySetValue(ATTACHED, attached)); // Paper - prevent tripwire from updating
 +                        // Arbor start - tripwire and tripwireHook dupe
 +                        if (zone.little.arbor.config.modules.function.TripwireBehaviorConfig.enabled) {
-+                            level.setBlock(testPos, wireData.trySetValue(ATTACHED, attached), 3);
++                            level.setBlockAndUpdate(testPos, wireData.trySetValue(ATTACHED, attached));
 +                            level.getBlockState(testPos);
 +                        } else {
 +                            BlockState testPosState = level.getBlockState(testPos);
 +                            if (testPosState.is(Blocks.TRIPWIRE) || testPosState.is(Blocks.TRIPWIRE_HOOK)) {
-+                                if (!io.papermc.paper.configuration.GlobalConfiguration.get().blockUpdates.disableTripwireUpdates || !testPosState.is(Blocks.TRIPWIRE)) level.setBlock(testPos, wireData.trySetValue(ATTACHED, attached), Block.UPDATE_ALL); // Paper - prevent tripwire from updating
++                                if (!io.papermc.paper.configuration.GlobalConfiguration.get().blockUpdates.disableTripwireUpdates || !testPosState.is(Blocks.TRIPWIRE)) level.setBlockAndUpdate(testPos, wireData.trySetValue(ATTACHED, attached)); // Paper - prevent tripwire from updating
 +                            }
                          }
 +                        // Arbor end - tripwire and tripwireHook dupe
                      }
                  }
              }
+
 diff --git a/net/minecraft/world/level/levelgen/feature/EndPlatformFeature.java b/net/minecraft/world/level/levelgen/feature/EndPlatformFeature.java
-index b67f5f7b76037ab77548c37a83e4d0918915223a..616b364f636d57982f29a25b790828955900100d 100644
+
+diff --git a/net/minecraft/world/level/levelgen/feature/EndPlatformFeature.java b/net/minecraft/world/level/levelgen/feature/EndPlatformFeature.java
 --- a/net/minecraft/world/level/levelgen/feature/EndPlatformFeature.java
 +++ b/net/minecraft/world/level/levelgen/feature/EndPlatformFeature.java
-@@ -28,14 +28,39 @@ public class EndPlatformFeature extends Feature<NoneFeatureConfiguration> {
+@@ -33,14 +33,39 @@
          // CraftBukkit end
          BlockPos.MutableBlockPos pos = origin.mutable();
  
@@ -76,7 +77,7 @@ index b67f5f7b76037ab77548c37a83e4d0918915223a..616b364f636d57982f29a25b79082895
                          }
  
                          blockList.setBlock(blockPos, block.defaultBlockState(), Block.UPDATE_ALL); // CraftBukkit
-@@ -53,11 +78,30 @@ public class EndPlatformFeature extends Feature<NoneFeatureConfiguration> {
+@@ -58,11 +83,30 @@
              if (portalEvent.isCancelled()) return;
          }
  
@@ -109,3 +110,4 @@ index b67f5f7b76037ab77548c37a83e4d0918915223a..616b364f636d57982f29a25b79082895
 +    }
 +    // Arbor end - tripwire behavior modifier
  }
+

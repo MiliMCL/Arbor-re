@@ -28,3 +28,4 @@ index 68bad6752bd313ca3ebde7fd4e3b2c46c5dee3ef..c951a04126a75c7caf046237ae00768a
      private final AttributeSupplier supplier;
  
      public AttributeMap(final AttributeSupplier supplier) {
+

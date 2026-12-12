@@ -18,3 +18,4 @@ index 5e29a9de070e9922513e972254fc7ec43e8774f2..8cdd0edde8935c6caf756aaed77a3441
              throw new ProfilePublicKey.ValidationException(INVALID_SIGNATURE, org.bukkit.event.player.PlayerKickEvent.Cause.INVALID_PUBLIC_KEY_SIGNATURE); // Paper - kick event causes
          } else {
              return new ProfilePublicKey(data);
+

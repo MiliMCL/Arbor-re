@@ -5,15 +5,15 @@ Subject: [PATCH] Correct thread unsafe random sources
 
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/inventory/CraftItemFactory.java b/src/main/java/org/bukkit/craftbukkit/inventory/CraftItemFactory.java
-index 70e21e1fc337c6ea40e64020fa1832d1630cae97..bf9405772e7c1ace5406fd601a334064def830dd 100644
 --- a/src/main/java/org/bukkit/craftbukkit/inventory/CraftItemFactory.java
 +++ b/src/main/java/org/bukkit/craftbukkit/inventory/CraftItemFactory.java
-@@ -40,7 +40,7 @@ import org.bukkit.inventory.meta.ItemMeta;
+@@ -40,7 +40,7 @@
  public final class CraftItemFactory implements ItemFactory {
      static final Color DEFAULT_LEATHER_COLOR = Color.fromRGB(0xA06540);
      private static final CraftItemFactory instance;
--    private static final RandomSource randomSource = RandomSource.create();
+-    private static final RandomSource randomSource = io.papermc.paper.threadedregions.util.ThreadLocalRandomSource.INSTANCE; // Folia - region threading
 +    private static final RandomSource randomSource = io.papermc.paper.threadedregions.util.ThreadLocalRandomSource.INSTANCE; // Arbor - Correct thread unsafe random sources
  
      static {
          instance = new CraftItemFactory();
+

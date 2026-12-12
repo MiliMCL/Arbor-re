@@ -5,66 +5,87 @@ Subject: [PATCH] Arbor: Add secure seed V2 with Blake3
 
 
 diff --git a/net/minecraft/world/level/levelgen/RandomState.java b/net/minecraft/world/level/levelgen/RandomState.java
-index 7b74440fbbe79c018ad59d24b99da0c6d4a9d007..b14159c0f7a672e5ebdf70a8d57becde1748f0b4 100644
 --- a/net/minecraft/world/level/levelgen/RandomState.java
 +++ b/net/minecraft/world/level/levelgen/RandomState.java
-@@ -33,10 +33,28 @@ public final class RandomState {
-     }
- 
-     private RandomState(final NoiseGeneratorSettings settings, final HolderGetter<NormalNoise.NoiseParameters> noises, final long seed) {
--        this.random = settings.getRandomSource().newInstance(seed).forkPositional();
-+        // this.random = settings.getRandomSource().newInstance(seed).forkPositional(); // Arbor - Add secure seed V2 with Blake3
+@@ -28,6 +28,11 @@
+     private static final int MAX_BUFFER_POOLS = 16;
+     private static final int MAX_BUFFER_AGE_TICKS = 20;
+     private final long seed;
++    private final long terrainSeed;
++    private final long aquiferSeed;
++    private final long oreSeed;
++    private final long[] secureWorldSeed;
++    private final WorldgenRandom.Algorithm randomAlgorithm;
+     private final PositionalRandomFactory random;
+     private final HolderGetter<NormalNoise> noises;
+     private final NoiseRouter router;
+@@ -61,9 +66,24 @@
+         final int seaLevel,
+         final NoiseRouter router
+     ) {
+-        WorldgenRandom.Algorithm randomAlgorithm = useLegacyRandom ? WorldgenRandom.Algorithm.LEGACY : WorldgenRandom.Algorithm.XOROSHIRO;
++        final WorldgenRandom.Algorithm randomAlgorithm = useLegacyRandom ? WorldgenRandom.Algorithm.LEGACY : WorldgenRandom.Algorithm.XOROSHIRO;
++        this.randomAlgorithm = randomAlgorithm;
 +        // Arbor start - Add secure seed V2 with Blake3
-+        final long[] secureWorldSeed = (zone.little.arbor.config.modules.function.SecureSeedConfig.enabled && zone.little.arbor.config.modules.function.SecureSeedConfig.version == 2)
++        this.secureWorldSeed = (zone.little.arbor.config.modules.function.SecureSeedConfig.enabled && zone.little.arbor.config.modules.function.SecureSeedConfig.version == 2)
 +                ? su.plo.matter.HashingV2.expandLevelSeedTo1024Bits(seed)
 +                : null;
-+
-+        long terrainSeed = (zone.little.arbor.config.modules.function.SecureSeedConfig.enabled && zone.little.arbor.config.modules.function.SecureSeedConfig.version == 2)
-+                ? su.plo.matter.HashingV2.getTerrainSeed(secureWorldSeed, su.plo.matter.HashingV2.TerrainType.BASE_TERRAIN)
++        this.terrainSeed = (zone.little.arbor.config.modules.function.SecureSeedConfig.enabled && zone.little.arbor.config.modules.function.SecureSeedConfig.version == 2)
++                ? su.plo.matter.HashingV2.getTerrainSeed(this.secureWorldSeed, su.plo.matter.HashingV2.TerrainType.BASE_TERRAIN)
 +                : seed;
-+        long aquiferSeed = (zone.little.arbor.config.modules.function.SecureSeedConfig.enabled && zone.little.arbor.config.modules.function.SecureSeedConfig.version == 2)
-+                ? su.plo.matter.HashingV2.getTerrainSeed(secureWorldSeed, su.plo.matter.HashingV2.TerrainType.AQUIFER)
++        this.aquiferSeed = (zone.little.arbor.config.modules.function.SecureSeedConfig.enabled && zone.little.arbor.config.modules.function.SecureSeedConfig.version == 2)
++                ? su.plo.matter.HashingV2.getTerrainSeed(this.secureWorldSeed, su.plo.matter.HashingV2.TerrainType.AQUIFER)
 +                : seed;
-+        long oreSeed = (zone.little.arbor.config.modules.function.SecureSeedConfig.enabled && zone.little.arbor.config.modules.function.SecureSeedConfig.version == 2)
-+                ? su.plo.matter.HashingV2.getTerrainSeed(secureWorldSeed, su.plo.matter.HashingV2.TerrainType.ORE)
++        this.oreSeed = (zone.little.arbor.config.modules.function.SecureSeedConfig.enabled && zone.little.arbor.config.modules.function.SecureSeedConfig.version == 2)
++                ? su.plo.matter.HashingV2.getTerrainSeed(this.secureWorldSeed, su.plo.matter.HashingV2.TerrainType.ORE)
 +                : seed;
 +        // Arbor end
-+        this.random = settings.getRandomSource().newInstance(terrainSeed).forkPositional(); // Arbor - Add secure seed V2 with Blake3
+         this.seed = seed;
+-        this.random = randomAlgorithm.newInstance(seed).forkPositional();
++        this.random = randomAlgorithm.newInstance(this.terrainSeed).forkPositional(); // Arbor - Add secure seed V2 with Blake3
          this.noises = noises;
--        this.aquiferRandom = this.random.fromHashOf(Identifier.withDefaultNamespace("aquifer")).forkPositional();
--        this.oreRandom = this.random.fromHashOf(Identifier.withDefaultNamespace("ore")).forkPositional();
-+        //this.aquiferRandom = this.random.fromHashOf(Identifier.withDefaultNamespace("aquifer")).forkPositional(); // Arbor - Add secure seed V2 with Blake3
-+        //this.oreRandom = this.random.fromHashOf(Identifier.withDefaultNamespace("ore")).forkPositional(); // Arbor - Add secure seed V2 with Blake3
-+        this.aquiferRandom = settings.getRandomSource().newInstance(aquiferSeed).forkPositional(); // Arbor - Add secure seed V2 with Blake3
-+        this.oreRandom = settings.getRandomSource().newInstance(oreSeed).forkPositional(); // Arbor - Add secure seed V2 with Blake3
-         this.noiseIntances = new ConcurrentHashMap<>();
-         this.positionalRandoms = new ConcurrentHashMap<>();
-         this.surfaceSystem = new SurfaceSystem(this, settings.defaultBlock(), settings.seaLevel(), this.random);
-@@ -46,6 +64,12 @@ public final class RandomState {
-             private final Map<DensityFunction, DensityFunction> wrapped = new HashMap<>();
+         this.router = router;
+         this.noiseInstances = new ConcurrentHashMap<>();
+@@ -72,6 +92,12 @@
+         this.densityFunctionCompiler = new DensityFunctionCompiler(
+             new DensityFunction.CompileContext() {
+                 private RandomSource newLegacyInstance(final long seedOffset) {
++                    // Arbor start - Add secure seed V2 with Blake3
++                    if (zone.little.arbor.config.modules.function.SecureSeedConfig.enabled && zone.little.arbor.config.modules.function.SecureSeedConfig.version == 2) {
++                        long climateSeed = su.plo.matter.HashingV2.getTerrainSeed(secureWorldSeed, su.plo.matter.HashingV2.TerrainType.CLIMATE);
++                        return new su.plo.matter.WorldgenCryptoRandom(0, 0, su.plo.matter.Globals.Salt.UNDEFINED, climateSeed + seed);
++                    }
++                    // Arbor end
+                     return new LegacyRandomSource(seed + seedOffset);
+                 }
  
-             private RandomSource newLegacyInstance(final long seedOffset) {
-+                // Arbor start - Add secure seed V2 with Blake3
-+                if (zone.little.arbor.config.modules.function.SecureSeedConfig.enabled && zone.little.arbor.config.modules.function.SecureSeedConfig.version == 2) {
-+                    long climateSeed = su.plo.matter.HashingV2.getTerrainSeed(secureWorldSeed, su.plo.matter.HashingV2.TerrainType.CLIMATE);
-+                    return new su.plo.matter.WorldgenCryptoRandom(0, 0, su.plo.matter.Globals.Salt.UNDEFINED, climateSeed + seed);
-+                }
-+                // Arbor end
-                 return new LegacyRandomSource(seed + seedOffset);
-             }
+@@ -93,6 +119,11 @@
  
-@@ -71,7 +95,13 @@ public final class RandomState {
-                         : RandomState.this.random.fromHashOf(Identifier.withDefaultNamespace("terrain"));
-                     return noise.withNewRandom(terrainRandom);
-                 } else {
--                    return function instanceof DensityFunctions.EndIslandDensityFunction ? new DensityFunctions.EndIslandDensityFunction(seed) : function;
-+                    return (DensityFunction)(function instanceof DensityFunctions.EndIslandDensityFunction
-+                        // Arbor start - Add secure seed V2 with Blake3
-+                        ? new DensityFunctions.EndIslandDensityFunction((zone.little.arbor.config.modules.function.SecureSeedConfig.enabled && zone.little.arbor.config.modules.function.SecureSeedConfig.version == 2)
-+                        ? su.plo.matter.HashingV2.getTerrainSeed(secureWorldSeed, su.plo.matter.HashingV2.TerrainType.SURFACE)
-+                        : seed)
-+                        // Arbor end
-+                        : function);
+                 @Override
+                 public RandomSource createEndIslandRandom() {
++                    // Arbor start - Add secure seed V2 with Blake3
++                    if (zone.little.arbor.config.modules.function.SecureSeedConfig.enabled && zone.little.arbor.config.modules.function.SecureSeedConfig.version == 2) {
++                        return new LegacyRandomSource(su.plo.matter.HashingV2.getTerrainSeed(secureWorldSeed, su.plo.matter.HashingV2.TerrainType.SURFACE));
++                    }
++                    // Arbor end
+                     return new LegacyRandomSource(seed);
                  }
              }
+@@ -122,6 +153,16 @@
+     }
  
+     public PositionalRandomFactory getOrCreateRandomFactory(final Identifier name) {
++        // Arbor start - Add secure seed V2 with Blake3
++        if (zone.little.arbor.config.modules.function.SecureSeedConfig.enabled && zone.little.arbor.config.modules.function.SecureSeedConfig.version == 2) {
++            if (name.equals(Identifier.withDefaultNamespace("aquifer"))) {
++                return this.randomAlgorithm.newInstance(this.aquiferSeed).forkPositional();
++            }
++            if (name.equals(Identifier.withDefaultNamespace("ore"))) {
++                return this.randomAlgorithm.newInstance(this.oreSeed).forkPositional();
++            }
++        }
++        // Arbor end
+         return this.positionalRandoms.computeIfAbsent(name, key -> this.random.fromHashOf(name).forkPositional());
+     }
+ 
+

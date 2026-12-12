@@ -37,3 +37,4 @@ index 9cdf34cbfe637a2bba61058a4460b59542bd9c9b..b34a313b1cd06842d8d11e7e0aef507a
  
              this.player.getInventory().setSelectedSlot(packet.getSlot());
              this.player.resetLastActionTime();
+

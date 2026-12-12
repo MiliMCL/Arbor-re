@@ -17,3 +17,4 @@ index bf2f7c4959f9f2cd43bbd4d4310e7eedf10cf892..c58e67b20acb528ef6321f70837cdbbc
 +    zone.little.arbor.api.ThreadedRegionizer getThreadedRegionizer();
 +    // Arbor end - Tick regions api
  }
+

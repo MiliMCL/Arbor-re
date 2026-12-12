@@ -32,6 +32,7 @@ index b63c9f343e487870a749c6e075b40980f78ddefc..eef90b699ae7ab94bb74d5f41dc138c5
                  if (!(event instanceof com.destroystokyo.paper.event.server.ServerExceptionEvent)) { // We don't want to cause an endless event loop
                      callEvent(new com.destroystokyo.paper.event.server.ServerExceptionEvent(new com.destroystokyo.paper.exception.ServerEventException(msg, ex, registration.getPlugin(), registration.getListener(), event)));
                  }
+
 diff --git a/src/main/java/org/bukkit/plugin/java/JavaPluginLoader.java b/src/main/java/org/bukkit/plugin/java/JavaPluginLoader.java
 index 9023a39c6481710478747482f0b16c21274afd15..0755065f86aba3ef5ecdf045620878eb045f4999 100644
 --- a/src/main/java/org/bukkit/plugin/java/JavaPluginLoader.java
@@ -60,3 +61,4 @@ index 9023a39c6481710478747482f0b16c21274afd15..0755065f86aba3ef5ecdf045620878eb
              }
  
              if (cloader instanceof PluginClassLoader) {
+

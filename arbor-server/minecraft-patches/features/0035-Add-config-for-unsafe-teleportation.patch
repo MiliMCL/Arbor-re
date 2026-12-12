@@ -5,10 +5,9 @@ Subject: [PATCH] Add config for unsafe teleportation
 
 
 diff --git a/net/minecraft/world/entity/item/FallingBlockEntity.java b/net/minecraft/world/entity/item/FallingBlockEntity.java
-index 480b6b2405706fd4d7158d0e160adafd84099887..bb5ed18c2b5d268688ccbd136d5878276d91ce75 100644
 --- a/net/minecraft/world/entity/item/FallingBlockEntity.java
 +++ b/net/minecraft/world/entity/item/FallingBlockEntity.java
-@@ -70,7 +70,7 @@ public class FallingBlockEntity extends Entity {
+@@ -72,7 +72,7 @@
      public int fallDamageMax = 40;
      public float fallDamagePerDistance = 0.0F;
      public @Nullable CompoundTag blockData;
@@ -17,7 +16,7 @@ index 480b6b2405706fd4d7158d0e160adafd84099887..bb5ed18c2b5d268688ccbd136d587827
      protected static final EntityDataAccessor<BlockPos> DATA_START_POS = SynchedEntityData.defineId(FallingBlockEntity.class, EntityDataSerializers.BLOCK_POS);
      public boolean autoExpire = true; // Paper - Expand FallingBlock API
  
-@@ -384,7 +384,7 @@ public class FallingBlockEntity extends Entity {
+@@ -390,7 +390,7 @@
          ResourceKey<Level> oldDimension = this.level().dimension();
          boolean fromOrToEnd = (oldDimension == Level.END || newDimension == Level.END) && oldDimension != newDimension;
          Entity newEntity = super.teleport(transition);
@@ -25,12 +24,12 @@ index 480b6b2405706fd4d7158d0e160adafd84099887..bb5ed18c2b5d268688ccbd136d587827
 +        this.forceTickAfterTeleportToDuplicate = newEntity != null && fromOrToEnd && (io.papermc.paper.configuration.GlobalConfiguration.get().unsupportedSettings.allowUnsafeEndPortalTeleportation || zone.little.arbor.config.modules.fixes.UnsafeTeleportationConfig.enabled); // Paper // Arbor - Unsafe teleportation
          return newEntity;
      }
- }
+ 
+
 diff --git a/net/minecraft/world/level/block/EndPortalBlock.java b/net/minecraft/world/level/block/EndPortalBlock.java
-index 123df098fa987030fe3789f36ff95aeee2979834..79d46f8d0c21d6cd20e2f1f29a746bef3a76ee16 100644
 --- a/net/minecraft/world/level/block/EndPortalBlock.java
 +++ b/net/minecraft/world/level/block/EndPortalBlock.java
-@@ -76,6 +76,12 @@ public class EndPortalBlock extends BaseEntityBlock implements Portal {
+@@ -69,6 +69,12 @@
                  if (level.paperConfig().misc.disableEndCredits) {player.seenCredits = true; return;} // Paper - Option to disable end credits
                  player.showEndCredits();
              } else {
@@ -43,3 +42,4 @@ index 123df098fa987030fe3789f36ff95aeee2979834..79d46f8d0c21d6cd20e2f1f29a746bef
                  entity.setAsInsidePortal(this, pos);
              }
          }
+

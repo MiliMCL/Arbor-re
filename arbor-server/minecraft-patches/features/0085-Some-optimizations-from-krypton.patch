@@ -36,6 +36,7 @@ index 8b778744a5f01943976f180ad340a1cbce7db506..ec12397c8276387a79358734598a48ab
          if (value.length() > maxLength) {
              throw new EncoderException("String too big (was " + value.length() + " characters, max " + maxLength + ")");
          }
+
 diff --git a/net/minecraft/network/VarInt.java b/net/minecraft/network/VarInt.java
 index 1428ce80e8316a24cfca7b6aafdea8588a5a790e..df13a5e1478b991f49cd9f6e5c046626f98bb39f 100644
 --- a/net/minecraft/network/VarInt.java
@@ -78,3 +79,4 @@ index 1428ce80e8316a24cfca7b6aafdea8588a5a790e..df13a5e1478b991f49cd9f6e5c046626
 +    }
 +    // Arbor end
  }
+

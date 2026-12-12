@@ -22,6 +22,7 @@ index 325d797766de527268eb18bcf9db594ca3a0c519..e922a0eefb03db5e33f3306aaea558b6
 +    }
 +    // Leaves end - Feature API
  }
+
 diff --git a/src/main/java/org/bukkit/Server.java b/src/main/java/org/bukkit/Server.java
 index fd15e3a6f48c87a8a080b2d3caeeca2a44a600a1..012f2bc6e9789f9c6272b9b9cf8629636233f62b 100644
 --- a/src/main/java/org/bukkit/Server.java
@@ -37,3 +38,4 @@ index fd15e3a6f48c87a8a080b2d3caeeca2a44a600a1..012f2bc6e9789f9c6272b9b9cf862963
      // Folia start - region TPS API
      /**
       * Gets the TPS from the region which owns the specified location, or {@code null} if no region owns
+

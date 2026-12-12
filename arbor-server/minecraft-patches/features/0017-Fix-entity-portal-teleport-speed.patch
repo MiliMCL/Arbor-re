@@ -45,6 +45,7 @@ index 35ab432bbd59aba80a6eaca1769e6aa82c8a7e46..a9209f285f6df5ab00899a7ec4895f5b
          // Folia end - region threading
          } else {entity.inactiveTick();} // Paper - EAR 2
          profiler.pop();
+
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
 index b86381f0e7f14158b67f102dcbf23d5d3bfe063e..4122823afdd54927aa79bbd597993ae3a54dc5c7 100644
 --- a/net/minecraft/world/entity/Entity.java
@@ -65,3 +66,4 @@ index b86381f0e7f14158b67f102dcbf23d5d3bfe063e..4122823afdd54927aa79bbd597993ae3
              } else if (!this.portalProcess.isInsidePortalThisTick()) {
                  this.portalProcess.updateEntryPosition(pos.immutable());
                  this.portalProcess.setAsInsidePortalThisTick(true);
+

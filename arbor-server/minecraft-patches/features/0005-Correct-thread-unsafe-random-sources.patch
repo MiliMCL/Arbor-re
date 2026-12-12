@@ -8,15 +8,14 @@ diff --git a/net/minecraft/world/entity/npc/wanderingtrader/WanderingTraderSpawn
 index 01b3cda3da79abd30860eb33491ac00f9e958767..578d0affe652d9b06770c0c8ef5861b5dbc2bf7c 100644
 --- a/net/minecraft/world/entity/npc/wanderingtrader/WanderingTraderSpawner.java
 +++ b/net/minecraft/world/entity/npc/wanderingtrader/WanderingTraderSpawner.java
-@@ -30,7 +30,7 @@ public class WanderingTraderSpawner implements CustomSpawner {
-     private static final int SPAWN_CHANCE_INCREASE = 25;
+@@ -31,4 +31,4 @@ public class WanderingTraderSpawner implements CustomSpawner {
      private static final int SPAWN_ONE_IN_X_CHANCE = 10;
      private static final int NUMBER_OF_SPAWN_ATTEMPTS = 10;
--    private final RandomSource random = RandomSource.create();
+-    private final RandomSource random = io.papermc.paper.threadedregions.util.ThreadLocalRandomSource.INSTANCE; // Folia - region threading
 +    private final RandomSource random = io.papermc.paper.threadedregions.util.ThreadLocalRandomSource.INSTANCE; // Arbor - Correct thread unsafe random sources
      private final SavedDataStorage savedDataStorage;
-     // Folia - moved to global data
  
+
 diff --git a/net/minecraft/world/level/block/entity/EnchantingTableBlockEntity.java b/net/minecraft/world/level/block/entity/EnchantingTableBlockEntity.java
 index 22b9f70f76ff8f592359e958fa439e9806a29fcc..54021f0900896be06b560d280542c8fb60904f33 100644
 --- a/net/minecraft/world/level/block/entity/EnchantingTableBlockEntity.java
@@ -30,3 +29,4 @@ index 22b9f70f76ff8f592359e958fa439e9806a29fcc..54021f0900896be06b560d280542c8fb
      private @Nullable Component name;
  
      public EnchantingTableBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+

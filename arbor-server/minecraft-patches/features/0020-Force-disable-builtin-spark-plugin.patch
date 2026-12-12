@@ -74,6 +74,7 @@ index 80d1cb2038dfdb8bbb7f07512301c239e53a297e..ae737c7e46dc4d8051156f0803111864
          // Folia - region threading
      }
  
+
 diff --git a/net/minecraft/server/dedicated/DedicatedServer.java b/net/minecraft/server/dedicated/DedicatedServer.java
 index 1786e31dbe8c46e423ab6d1e39746a075bde2b17..6942a904afe719693284606ebc608c4db293ee91 100644
 --- a/net/minecraft/server/dedicated/DedicatedServer.java
@@ -96,3 +97,4 @@ index 1786e31dbe8c46e423ab6d1e39746a075bde2b17..6942a904afe719693284606ebc608c4d
          com.destroystokyo.paper.Metrics.PaperMetrics.startMetrics(); // Paper - start metrics
          com.destroystokyo.paper.VersionHistoryManager.INSTANCE.getClass(); // Paper - load version history now
  
+

@@ -28,3 +28,4 @@ index bf56f9b3d35254f18180537830ef78feb9645fcd..e9f3ed9d2bc45788f4629bd55e96403c
          if (idBasedTickCount % 2 != 0 && this.tickCount > 1) {
              profiler.push("targetSelector");
              this.targetSelector.tickRunningGoals(false);
+

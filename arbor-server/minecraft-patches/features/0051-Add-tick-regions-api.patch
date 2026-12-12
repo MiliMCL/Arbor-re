@@ -41,6 +41,7 @@ index 3449918b5001bb39c541ce1168eac4acf9144e1f..9aaf8e1355aa8c360e0d09aef0dd8bb0
              return (double)this.deadSections.size() / (double)this.sectionByKey.size();
          }
  
+
 diff --git a/io/papermc/paper/threadedregions/TickRegions.java b/io/papermc/paper/threadedregions/TickRegions.java
 index a6ab9cb01f4f49f5f44b6ed324fa6d51139aabb6..f4e1b609fbd17a2fc6e3a0aa5fdb0299d0afee7e 100644
 --- a/io/papermc/paper/threadedregions/TickRegions.java
@@ -61,3 +62,4 @@ index a6ab9cb01f4f49f5f44b6ed324fa6d51139aabb6..f4e1b609fbd17a2fc6e3a0aa5fdb0299
  
          private TickRegionData(final ThreadedRegionizer.ThreadedRegion<TickRegionData, TickRegionSectionData> region) {
              this.region = region;
+

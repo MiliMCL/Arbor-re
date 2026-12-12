@@ -16,3 +16,4 @@ index 03ff570db45e431e68952b151c579e1a9f34a2f7..ed77c69239537d6420549290a954bf88
              // Paper start - Prevent block entity and entity crashes
              final String msg = String.format("Entity threw exception at %s:%s,%s,%s", io.papermc.paper.util.MCUtil.getLevelName(entity.level()), entity.getX(), entity.getY(), entity.getZ());
              MinecraftServer.LOGGER.error(msg, t);
+

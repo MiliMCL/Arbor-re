@@ -126,3 +126,4 @@ index 42d39279221bf587a249a4c529feb2992aa9bca5..d3e3688da96896239824a0a09037c2eb
      @Override
      public World getRespawnWorld() {
          return this.console.findRespawnDimension().getWorld();
+

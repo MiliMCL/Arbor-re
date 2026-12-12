@@ -17,6 +17,7 @@ index 2a64a5b2cf049661fe3f5a22ddfa39979624f5ec..8f7c514693e0fe360b0a5a1ca93c1a9f
                              cause, teleportFlags, onComplete
                          );
                      },
+
 diff --git a/net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEnderpearl.java b/net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEnderpearl.java
 index ea3cd420153e79a899054d1e7ea42d2557fc81a7..27679568fbcdda081b2d21b541de7c0ad30a5891 100644
 --- a/net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEnderpearl.java
@@ -30,3 +31,4 @@ index ea3cd420153e79a899054d1e7ea42d2557fc81a7..27679568fbcdda081b2d21b541de7c0a
                      org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.ENDER_PEARL,
                      // chunk could have been unloaded
                      Entity.TELEPORT_FLAG_TELEPORT_PASSENGERS | Entity.TELEPORT_FLAG_LOAD_CHUNK,
+

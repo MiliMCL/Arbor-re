@@ -78,6 +78,7 @@ index 73e09f165c97c0776df8dcf338d8787469d1603e..1a1c6f6d82f30e8d35fde45c319b0b22
              BlockPos pos = this.findLightningTargetAround(this.getBlockRandomPos(minX, 0, minZ, 15));
              if (this.isRainingAt(pos)) {
                  DifficultyInstance difficulty = this.getCurrentDifficultyAt(pos);
+
 diff --git a/net/minecraft/world/level/chunk/LevelChunk.java b/net/minecraft/world/level/chunk/LevelChunk.java
 index 86a84a6076908219b54c7d5bd9e51ca7c148cf64..63913b83226c2cfb0f9a3b8a124093235f5b99ba 100644
 --- a/net/minecraft/world/level/chunk/LevelChunk.java
@@ -111,3 +112,4 @@ index 86a84a6076908219b54c7d5bd9e51ca7c148cf64..63913b83226c2cfb0f9a3b8a12409323
      }
  
      public LevelChunk(final ServerLevel level, final ProtoChunk protoChunk, final LevelChunk.@Nullable PostLoadProcessor postLoad) {
+
