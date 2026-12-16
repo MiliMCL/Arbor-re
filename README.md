@@ -1,16 +1,16 @@
 前维护团队ArborTeam已于12/05日归档，且三个月没有更新，其维护者littleovo也已解散QQ社区群
 
-**现由Mili团队继续接手的arbor（前身luminol）**
+**现由Mili团队继续接手的arbor-re（前身luminol）**
 
 <div align="center">
   
   <img src="./docs/arbor-icon.png" alt="Arbor" width="160">
   
-  # Arbor
+  # Arbor-re
   
   *专为生存和无政府服务器设计，提供优化、可配置的原版特性和丰富的 API 支持*
   
-  Arbor 社区交流群：[**1107224190**](https://qun.qq.com/universal-share/share?ac=1&authKey=S3qzfNumIg75kSSGlVecfqxiJxjkmZVYMuZFRR%2FDcxpqY1E1rhy4%2FrcN%2F3gDzJeO&busi_data=eyJncm91cENvZGUiOiIxMTA3MjI0MTkwIiwidG9rZW4iOiJiY3UwS05rRitJU29Zd2VNTkpHRW9DVjFTTzVSVWV0N0hQWFQxQkFuT2M1NW1OdTVldVZiMnk3MGRFWnhMdnNDIiwidWluIjoiNzI4MjI1NiJ9&data=br8sYjp7IdnHhGLox1_aj3sK9PekVXDZAyg2TQQ03foLIhLX_VKpizEnTcqd1GH793ybv9EfPg7nKHNMN1bDng&svctype=4&tempid=h5_group_info)
+  Arbor-re 社区交流群：[**1107224190**](https://qun.qq.com/universal-share/share?ac=1&authKey=S3qzfNumIg75kSSGlVecfqxiJxjkmZVYMuZFRR%2FDcxpqY1E1rhy4%2FrcN%2F3gDzJeO&busi_data=eyJncm91cENvZGUiOiIxMTA3MjI0MTkwIiwidG9rZW4iOiJiY3UwS05rRitJU29Zd2VNTkpHRW9DVjFTTzVSVWV0N0hQWFQxQkFuT2M1NW1OdTVldVZiMnk3MGRFWnhMdnNDIiwidWluIjoiNzI4MjI1NiJ9&data=br8sYjp7IdnHhGLox1_aj3sK9PekVXDZAyg2TQQ03foLIhLX_VKpizEnTcqd1GH793ybv9EfPg7nKHNMN1bDng&svctype=4&tempid=h5_group_info)
   
   ![Created At](https://img.shields.io/github/created-at/LittleOvO233/Arbor?style=for-the-badge&color=blue)
   [![License](https://img.shields.io/github/license/LittleOvO233/Arbor?style=for-the-badge&color=green)](LICENSE.md)
@@ -28,7 +28,7 @@
 
 ## 📌 关于本分支
 
-**Arbor** 是 [**Luminol**](https://github.com/LuminolMC/Luminol) 的一个社区分支（fork）。
+**Arbor-re** 是 [**Luminol**](https://github.com/LuminolMC/Luminol) 的一个社区分支（fork）。
 
 - **原始项目**：Luminol，由原作者 **EarthMe** 创建与维护。
 - **分支说明**：原作者 EarthMe 欢迎社区自行分支并独立维护，**前提是必须标明原作者与许可证**。本项目遵循这一要求。
@@ -71,7 +71,7 @@ chmod 755 ./scripts/setup_and_build.sh && ./scripts/setup_and_build.sh
 
 构建完成后，您可以在 `arbor-server/build/libs` 目录中找到生成的 JAR 文件。
 
-## 🔌 API 使用
+## 🔌 API 使用(已失效）
 
 ## Gradle 配置 
 ```
