@@ -10,7 +10,7 @@
   
   *专为生存和无政府服务器设计，提供优化、可配置的原版特性和丰富的 API 支持*
   
-  Arbor 社区交流群：无，前维护者的不负责已解散了社区群
+  Arbor 社区交流群：[**1107224190**](https://qun.qq.com/universal-share/share?ac=1&authKey=S3qzfNumIg75kSSGlVecfqxiJxjkmZVYMuZFRR%2FDcxpqY1E1rhy4%2FrcN%2F3gDzJeO&busi_data=eyJncm91cENvZGUiOiIxMTA3MjI0MTkwIiwidG9rZW4iOiJiY3UwS05rRitJU29Zd2VNTkpHRW9DVjFTTzVSVWV0N0hQWFQxQkFuT2M1NW1OdTVldVZiMnk3MGRFWnhMdnNDIiwidWluIjoiNzI4MjI1NiJ9&data=br8sYjp7IdnHhGLox1_aj3sK9PekVXDZAyg2TQQ03foLIhLX_VKpizEnTcqd1GH793ybv9EfPg7nKHNMN1bDng&svctype=4&tempid=h5_group_info)
   
   ![Created At](https://img.shields.io/github/created-at/LittleOvO233/Arbor?style=for-the-badge&color=blue)
   [![License](https://img.shields.io/github/license/LittleOvO233/Arbor?style=for-the-badge&color=green)](LICENSE.md)
